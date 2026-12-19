@@ -58,7 +58,7 @@ const items = computed<NavigationMenuItem[]>(() => {
 
 <template>
   <UApp>
-    <div class="flex flex-1">
+    <div class="flex flex-1" :data-holiday-mode="holidayMode ? 'on' : undefined">
       <USidebar
         v-model:open="open"
         collapsible="icon"
@@ -101,10 +101,13 @@ const items = computed<NavigationMenuItem[]>(() => {
             :aria-pressed="holidayMode"
             aria-label="Новогодний режим"
             title="Новогодний режим"
-            class="relative ml-auto shrink-0"
-            :class="{ 'holiday-snow-cap': holidayMode }"
+            class="ml-auto shrink-0"
             @click="holidayMode = !holidayMode"
           />
+        </div>
+
+        <div v-if="holidayMode" class="px-4">
+          <HolidayGarland class="mx-auto max-w-md" />
         </div>
 
         <div class="flex-1 p-4">
@@ -117,7 +120,6 @@ const items = computed<NavigationMenuItem[]>(() => {
             size="xl"
             color="primary"
             class="fixed right-6 bottom-6 z-30 rounded-full shadow-lg"
-            :class="{ 'holiday-snow-cap': holidayMode }"
           />
 
           <template #content>
@@ -128,22 +130,3 @@ const items = computed<NavigationMenuItem[]>(() => {
     </div>
   </UApp>
 </template>
-
-<style scoped>
-.holiday-snow-cap::after {
-  position: absolute;
-  z-index: 1;
-  top: -0.25rem;
-  right: 0.25rem;
-  width: 1.125rem;
-  height: 0.5rem;
-  border-radius: 60% 65% 45% 50%;
-  background:
-    radial-gradient(ellipse at 26% 58%, #fff 0 40%, transparent 45%),
-    radial-gradient(ellipse at 60% 32%, #fff 0 42%, transparent 48%),
-    radial-gradient(ellipse at 78% 60%, #e1f3fa 0 35%, transparent 44%);
-  filter: drop-shadow(0 1px 1px #50809966);
-  pointer-events: none;
-  content: '';
-}
-</style>
