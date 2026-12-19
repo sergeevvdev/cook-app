@@ -56,19 +56,13 @@ defineProps<{ recipe: Recipe }>()
 [data-holiday-mode='on'] .recipe-card::before {
   position: absolute;
   z-index: 1;
-  top: -0.25rem;
+  top: -0.625rem;
   right: 4.5rem;
   left: 0.9rem;
-  height: 1rem;
-  max-width: 9rem;
-  background:
-    radial-gradient(ellipse at 12% 63%, #f5fbff 0 55%, transparent 60%) left 5px / 20% 10px
-      no-repeat,
-    radial-gradient(ellipse at 46% 44%, #fff 0 62%, transparent 69%) 15% top / 48% 15px no-repeat,
-    radial-gradient(ellipse at 49% 45%, #f2f9fe 0 58%, transparent 65%) 56% 3px / 50% 12px no-repeat,
-    radial-gradient(ellipse at 47% 49%, #e5f2fb 0 54%, transparent 60%) right 5px / 19% 9px
-      no-repeat;
-  filter: drop-shadow(0 1px 1px #4e78985c);
+  height: 1.375rem;
+  max-width: 11rem;
+  background: url('/holiday/snow-edge.webp') left center / 100% auto no-repeat;
+  filter: drop-shadow(0 1px 1px #3f59665c);
   pointer-events: none;
   content: '';
 }
