@@ -47,7 +47,7 @@ defineProps<{ recipe: Recipe }>()
       size="sm"
       color="neutral"
       variant="solid"
-      class="absolute top-2 right-2"
+      class="absolute top-2 right-2 z-2"
     />
   </div>
 </template>
@@ -57,11 +57,10 @@ defineProps<{ recipe: Recipe }>()
   position: absolute;
   z-index: 1;
   top: -0.625rem;
-  right: 4.5rem;
-  left: 0.9rem;
+  right: 0.5rem;
+  left: 0.5rem;
   height: 1.375rem;
-  max-width: 11rem;
-  background: url('/holiday/snow-edge.webp') left center / 100% auto no-repeat;
+  background: url('/holiday/snow-edge.webp') center / 100% 4.75rem no-repeat;
   filter: drop-shadow(0 1px 1px #3f59665c);
   pointer-events: none;
   content: '';
