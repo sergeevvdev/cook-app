@@ -9,6 +9,9 @@ export default defineEventHandler(async (event) => {
   let title = ''
   let description = ''
   const categories: string[] = []
+  const rawIngredients = parts.find((part) => part.name === 'ingredients')
+  const ingredientRows =
+    rawIngredients && readRecipeIngredients(rawIngredients.data.toString('utf-8'))
   let imageBuffer: Buffer | null = null
   let imageExt = ''
 
@@ -37,17 +40,20 @@ export default defineEventHandler(async (event) => {
 
   const now = new Date()
   const id = randomUUID()
-  db.insert(recipes)
-    .values({
-      id,
-      title,
-      description,
-      categories,
-      imagePath,
-      createdAt: now,
-      updatedAt: now
-    })
-    .run()
+  db.transaction((tx) => {
+    tx.insert(recipes)
+      .values({
+        id,
+        title,
+        description,
+        categories,
+        imagePath,
+        createdAt: now,
+        updatedAt: now
+      })
+      .run()
+    if (ingredientRows) replaceRecipeIngredients(tx, id, ingredientRows)
+  })
 
   return { id }
 })

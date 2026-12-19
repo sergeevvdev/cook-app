@@ -6,5 +6,5 @@ export default defineEventHandler((event) => {
 
   const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get()
   if (!recipe) throw createError({ statusCode: 404, statusMessage: 'Не найдено' })
-  return recipe
+  return { ...recipe, ingredients: getRecipeIngredients(id) }
 })

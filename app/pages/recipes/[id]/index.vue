@@ -86,6 +86,21 @@ const renderedDescription = computed(() =>
         </UBadge>
       </div>
 
+      <section v-if="recipe.ingredients.length" class="space-y-2">
+        <h2 class="text-lg font-semibold">Ингредиенты</h2>
+        <ul class="space-y-1">
+          <li v-for="(ingredient, index) in recipe.ingredients" :key="index" class="flex gap-2">
+            <span aria-hidden="true">—</span>
+            <span
+              >{{ ingredient.name
+              }}<template v-if="ingredient.amount || ingredient.unit"
+                >, {{ [ingredient.amount, ingredient.unit].filter(Boolean).join(' ') }}</template
+              ></span
+            >
+          </li>
+        </ul>
+      </section>
+
       <div class="prose dark:prose-invert max-w-none" v-html="renderedDescription" />
     </main>
 

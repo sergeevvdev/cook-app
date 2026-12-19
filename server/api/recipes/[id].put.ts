@@ -19,6 +19,9 @@ export default defineEventHandler(async (event) => {
   let categories = existing.categories
   const newCategories: string[] = []
   let hasCategoriesField = false
+  const rawIngredients = parts.find((part) => part.name === 'ingredients')
+  const ingredientRows =
+    rawIngredients && readRecipeIngredients(rawIngredients.data.toString('utf-8'))
   let imageBuffer: Buffer | null = null
   let imageExt = ''
   let removeImage = false
@@ -58,16 +61,19 @@ export default defineEventHandler(async (event) => {
     imagePath = null
   }
 
-  db.update(recipes)
-    .set({
-      title,
-      description,
-      categories,
-      imagePath,
-      updatedAt: new Date()
-    })
-    .where(eq(recipes.id, id))
-    .run()
+  db.transaction((tx) => {
+    tx.update(recipes)
+      .set({
+        title,
+        description,
+        categories,
+        imagePath,
+        updatedAt: new Date()
+      })
+      .where(eq(recipes.id, id))
+      .run()
+    if (ingredientRows) replaceRecipeIngredients(tx, id, ingredientRows)
+  })
 
   return { ok: true }
 })

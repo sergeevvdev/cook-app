@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core'
 
 export const recipes = sqliteTable('recipes', {
   id: text('id').primaryKey(),
@@ -9,3 +9,29 @@ export const recipes = sqliteTable('recipes', {
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
 })
+
+export const ingredients = sqliteTable('ingredients', {
+  id: integer('id').primaryKey(),
+  name: text('name').notNull(),
+  nameKey: text('name_key').notNull().unique()
+})
+
+export const ingredientUnits = sqliteTable('ingredient_units', {
+  name: text('name').primaryKey()
+})
+
+export const recipeIngredients = sqliteTable(
+  'recipe_ingredients',
+  {
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    ingredientId: integer('ingredient_id')
+      .notNull()
+      .references(() => ingredients.id),
+    amount: text('amount').notNull(),
+    unit: text('unit').references(() => ingredientUnits.name)
+  },
+  (table) => [primaryKey({ columns: [table.recipeId, table.position] })]
+)
