@@ -12,6 +12,11 @@ async function onRecipeCreated() {
   await refresh()
 }
 
+function closeMobileMenu() {
+  // Match USidebar's lg breakpoint so the desktop sidebar keeps its state.
+  if (!window.matchMedia('(min-width: 64rem)').matches) open.value = false
+}
+
 const items = computed<NavigationMenuItem[]>(() => {
   const counts = new Map<
     number,
@@ -30,6 +35,7 @@ const items = computed<NavigationMenuItem[]>(() => {
       label: 'Все рецепты',
       icon: 'i-lucide-book-open',
       to: '/',
+      onSelect: closeMobileMenu,
       badge: recipes.value?.length ?? 0,
       active: route.path === '/' && !route.query.category
     },
@@ -39,6 +45,7 @@ const items = computed<NavigationMenuItem[]>(() => {
       emoji: category.emoji,
       badge: category.count,
       to: { path: '/', query: { category: String(category.id) } },
+      onSelect: closeMobileMenu,
       active: route.path === '/' && route.query.category === String(category.id)
     }))
   ]
@@ -51,6 +58,7 @@ const items = computed<NavigationMenuItem[]>(() => {
       <USidebar
         v-model:open="open"
         collapsible="icon"
+        breakpoint="lg"
         :style="{ '--sidebar-width': '20rem' }"
         variant="floating"
       >
