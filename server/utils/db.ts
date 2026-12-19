@@ -8,6 +8,7 @@ mkdirSync(dirname(dbPath), { recursive: true })
 
 const sqlite = new Database(dbPath)
 sqlite.pragma('journal_mode = WAL')
+sqlite.pragma('foreign_keys = ON')
 sqlite
   .transaction(() => {
     sqlite.exec(`
@@ -19,8 +20,26 @@ sqlite
     categories TEXT NOT NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
-  )
+  );
+  CREATE TABLE IF NOT EXISTS ingredients (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL UNIQUE
+  );
+  CREATE TABLE IF NOT EXISTS ingredient_units (
+    name TEXT PRIMARY KEY
+  );
+  CREATE TABLE IF NOT EXISTS recipe_ingredients (
+    recipe_id TEXT NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
+    amount TEXT NOT NULL,
+    unit TEXT REFERENCES ingredient_units(name),
+    PRIMARY KEY (recipe_id, position)
+  );
 `)
+    const insertUnit = sqlite.prepare('INSERT OR IGNORE INTO ingredient_units (name) VALUES (?)')
+    for (const unit of INGREDIENT_UNITS) insertUnit.run(unit)
 
     const columns = sqlite.pragma('table_info(recipes)') as { name: string }[]
     if (columns.some(({ name }) => name === 'tags')) {

@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import type { RecipeIngredient } from '#shared/types/ingredients'
+
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
 const { data: recipe } = await useFetch(() => `/api/recipes/${route.params.id}`)
 
+const ingredientRows = ref<RecipeIngredient[]>(recipe.value?.ingredients ?? [])
 const title = ref(recipe.value?.title || '')
 const description = ref(recipe.value?.description || '')
 const selectedCategories = ref<string[]>([...(recipe.value?.categories || [])])
@@ -49,6 +52,7 @@ async function submit() {
   submitting.value = true
   try {
     const fd = new FormData()
+    fd.append('ingredients', JSON.stringify(ingredientRows.value))
     fd.append('title', title.value.trim())
     fd.append('description', description.value.trim())
     for (const t of selectedCategories.value) fd.append('categories', t)
@@ -56,6 +60,7 @@ async function submit() {
     if (removeImage.value) fd.append('removeImage', 'true')
 
     await $fetch(`/api/recipes/${route.params.id}`, { method: 'PUT', body: fd })
+    await refreshNuxtData('ingredient-catalog')
     toast.add({ title: 'Сохранено', color: 'success' })
     await refreshNuxtData(RECIPES_KEY)
     await router.push(`/recipes/${route.params.id}`)
@@ -115,6 +120,8 @@ async function submit() {
           </UButton>
         </div>
       </UFormField>
+
+      <RecipeIngredientsEditor v-model="ingredientRows" />
 
       <UFormField label="Описание" required>
         <RecipeDescriptionEditor v-model="description" />

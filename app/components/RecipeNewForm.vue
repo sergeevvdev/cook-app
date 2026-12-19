@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import type { RecipeIngredient } from '#shared/types/ingredients'
+
 const emit = defineEmits<{
   cancel: []
   success: [id: string]
 }>()
 
-const router = useRouter()
+defineProps<{ standalone?: boolean }>()
 const toast = useToast()
 
+const ingredientRows = ref<RecipeIngredient[]>([])
 const title = ref('')
 const description = ref('')
 const selectedCategories = ref<string[]>([])
@@ -46,12 +49,14 @@ async function submit() {
   submitting.value = true
   try {
     const fd = new FormData()
+    fd.append('ingredients', JSON.stringify(ingredientRows.value))
     fd.append('title', title.value.trim())
     fd.append('description', description.value.trim())
     for (const t of selectedCategories.value) fd.append('categories', t)
     if (imageFile.value) fd.append('image', imageFile.value)
 
     const res = await $fetch<{ id: string }>('/api/recipes', { method: 'POST', body: fd })
+    await refreshNuxtData('ingredient-catalog')
     toast.add({ title: 'Рецепт создан', color: 'success' })
     emit('success', res.id)
   } catch (e: any) {
@@ -70,6 +75,14 @@ async function submit() {
   <div class="bg-default min-h-screen">
     <header class="border-default border-b">
       <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+        <UButton
+          v-if="standalone"
+          to="/"
+          icon="i-lucide-arrow-left"
+          variant="ghost"
+          color="neutral"
+          aria-label="На главную"
+        />
         <h1 class="text-xl font-semibold">Новый рецепт</h1>
       </div>
     </header>
@@ -104,6 +117,8 @@ async function submit() {
           </UButton>
         </div>
       </UFormField>
+
+      <RecipeIngredientsEditor v-model="ingredientRows" />
 
       <UFormField label="Описание" required>
         <RecipeDescriptionEditor v-model="description" />
