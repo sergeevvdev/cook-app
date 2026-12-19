@@ -7,7 +7,7 @@ const selectedCategory = computed(() =>
 )
 const recipes = computed(() =>
   (data.value ?? []).filter(
-    (recipe) => !selectedCategory.value || recipe.categories.includes(selectedCategory.value)
+    (recipe) => !selectedCategory.value || String(recipe.category?.id) === selectedCategory.value
   )
 )
 </script>

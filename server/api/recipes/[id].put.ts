@@ -16,9 +16,7 @@ export default defineEventHandler(async (event) => {
 
   let title = existing.title
   let description = existing.description
-  let categories = existing.categories
-  const newCategories: string[] = []
-  let hasCategoriesField = false
+  const category = readRecipeCategory(parts)
   const rawIngredients = parts.find((part) => part.name === 'ingredients')
   const ingredientRows =
     rawIngredients && readRecipeIngredients(rawIngredients.data.toString('utf-8'))
@@ -29,10 +27,7 @@ export default defineEventHandler(async (event) => {
   for (const part of parts) {
     if (part.name === 'title') title = part.data.toString('utf-8').trim()
     else if (part.name === 'description') description = part.data.toString('utf-8').trim()
-    else if (part.name === 'categories' || part.name === 'tags') {
-      hasCategoriesField = true
-      newCategories.push(part.data.toString('utf-8'))
-    } else if (part.name === 'removeImage') {
+    else if (part.name === 'removeImage') {
       removeImage = part.data.toString() === 'true'
     } else if (part.name === 'image' && part.filename) {
       imageBuffer = part.data
@@ -40,11 +35,8 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  if (hasCategoriesField) categories = newCategories
   if (!title) throw createError({ statusCode: 400, statusMessage: 'Название обязательно' })
   if (!description) throw createError({ statusCode: 400, statusMessage: 'Описание обязательно' })
-  if (categories.length === 0)
-    throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы одну категорию' })
 
   let imagePath = existing.imagePath
   if (imageBuffer) {
@@ -66,7 +58,7 @@ export default defineEventHandler(async (event) => {
       .set({
         title,
         description,
-        categories,
+        categoryId: category === undefined ? undefined : resolveRecipeCategory(tx, category),
         imagePath,
         updatedAt: new Date()
       })

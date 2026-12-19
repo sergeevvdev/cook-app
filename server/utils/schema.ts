@@ -1,11 +1,19 @@
 import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core'
 
+export const categories = sqliteTable('categories', {
+  id: integer('id').primaryKey(),
+  name: text('name').notNull(),
+  nameKey: text('name_key').notNull().unique(),
+  emoji: text('emoji'),
+  icon: text('icon')
+})
+
 export const recipes = sqliteTable('recipes', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
   description: text('description').notNull(),
   imagePath: text('image_path'),
-  categories: text('categories', { mode: 'json' }).$type<string[]>().notNull(),
+  categoryId: integer('category_id').references(() => categories.id),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
 })

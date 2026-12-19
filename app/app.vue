@@ -13,22 +13,33 @@ async function onRecipeCreated() {
 }
 
 const items = computed<NavigationMenuItem[]>(() => {
-  const categories = [...new Set(recipes.value?.flatMap((recipe) => recipe.categories))]
-  const labelFor = (category: string) => CATEGORY_LABELS[category] ?? category
-  categories.sort((a, b) => labelFor(a).localeCompare(labelFor(b), 'ru'))
+  const counts = new Map<
+    number,
+    { id: number; name: string; emoji: string | null; icon: string | null; count: number }
+  >()
+  for (const { category } of recipes.value ?? []) {
+    if (!category) continue
+    const entry = counts.get(category.id)
+    if (entry) entry.count++
+    else counts.set(category.id, { ...category, count: 1 })
+  }
+  const categories = [...counts.values()].sort((a, b) => a.name.localeCompare(b.name, 'ru'))
 
   return [
     {
       label: 'Все рецепты',
       icon: 'i-lucide-book-open',
       to: '/',
+      badge: recipes.value?.length ?? 0,
       active: route.path === '/' && !route.query.category
     },
     ...categories.map((category) => ({
-      label: labelFor(category),
-      icon: 'i-lucide-folder',
-      to: { path: '/', query: { category } },
-      active: route.path === '/' && route.query.category === category
+      label: category.name,
+      icon: category.emoji ? undefined : (category.icon ?? DEFAULT_CATEGORY_ICON),
+      emoji: category.emoji,
+      badge: category.count,
+      to: { path: '/', query: { category: String(category.id) } },
+      active: route.path === '/' && route.query.category === String(category.id)
     }))
   ]
 })
@@ -47,7 +58,14 @@ const items = computed<NavigationMenuItem[]>(() => {
           :items="items"
           orientation="vertical"
           :ui="{ link: 'p-1.5 overflow-hidden' }"
-        />
+        >
+          <template #item-leading="{ item }">
+            <span v-if="item.emoji" aria-hidden="true" class="size-5 shrink-0 text-center">{{
+              item.emoji
+            }}</span>
+            <UIcon v-else-if="item.icon" :name="item.icon" class="size-5 shrink-0" />
+          </template>
+        </UNavigationMenu>
       </USidebar>
 
       <div class="flex flex-1 flex-col">

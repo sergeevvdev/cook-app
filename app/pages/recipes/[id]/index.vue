@@ -81,8 +81,13 @@ const renderedDescription = computed(() =>
       </div>
 
       <div class="flex flex-wrap gap-2">
-        <UBadge v-for="category in recipe.categories" :key="category" size="lg" variant="soft">
-          {{ CATEGORY_LABELS[category] || category }}
+        <UBadge
+          v-if="recipe.category"
+          :icon="recipe.category.icon ?? undefined"
+          size="lg"
+          variant="soft"
+        >
+          {{ [recipe.category.emoji, recipe.category.name].filter(Boolean).join(' ') }}
         </UBadge>
       </div>
 
