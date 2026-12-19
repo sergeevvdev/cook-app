@@ -15,6 +15,7 @@ async function deleteRecipe() {
   try {
     await $fetch(`/api/recipes/${route.params.id}`, { method: 'DELETE' })
     toast.add({ title: 'Рецепт удалён', color: 'success' })
+    await refreshNuxtData(RECIPES_KEY)
     await router.push('/')
   } catch (e: any) {
     toast.add({ title: 'Ошибка', description: e?.data?.statusMessage, color: 'error' })
@@ -80,8 +81,8 @@ const renderedDescription = computed(() =>
       </div>
 
       <div class="flex flex-wrap gap-2">
-        <UBadge v-for="tag in recipe.tags" :key="tag" size="lg" variant="soft">
-          {{ TAG_LABELS[tag] || tag }}
+        <UBadge v-for="category in recipe.categories" :key="category" size="lg" variant="soft">
+          {{ CATEGORY_LABELS[category] || category }}
         </UBadge>
       </div>
 

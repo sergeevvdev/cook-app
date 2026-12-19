@@ -7,7 +7,14 @@ const { data: recipe } = await useFetch(() => `/api/recipes/${route.params.id}`)
 
 const title = ref(recipe.value?.title || '')
 const description = ref(recipe.value?.description || '')
-const selectedTags = ref<string[]>([...(recipe.value?.tags || [])])
+const selectedCategories = ref<string[]>([...(recipe.value?.categories || [])])
+const categoryOptions = computed(() => {
+  const savedCategories = recipe.value?.categories ?? []
+  const customCategories = savedCategories.filter(
+    (value) => !CATEGORIES.some((category) => category.value === value)
+  )
+  return [...CATEGORIES, ...customCategories.map((value) => ({ value, label: value }))]
+})
 const imageFile = ref<File | null>(null)
 const removeImage = ref(false)
 const previewUrl = ref<string | null>(null)
@@ -27,29 +34,30 @@ function onFileChange(e: Event) {
   imageFile.value = input.files?.[0] ?? null
 }
 
-function toggleTag(value: string) {
-  const i = selectedTags.value.indexOf(value)
-  if (i >= 0) selectedTags.value.splice(i, 1)
-  else selectedTags.value.push(value)
+function toggleCategory(value: string) {
+  const i = selectedCategories.value.indexOf(value)
+  if (i >= 0) selectedCategories.value.splice(i, 1)
+  else selectedCategories.value.push(value)
 }
 
 async function submit() {
   if (!title.value.trim()) return toast.add({ title: 'Введите название', color: 'error' })
   if (!description.value.trim()) return toast.add({ title: 'Введите описание', color: 'error' })
-  if (selectedTags.value.length === 0)
-    return toast.add({ title: 'Выберите хотя бы один тег', color: 'error' })
+  if (selectedCategories.value.length === 0)
+    return toast.add({ title: 'Выберите хотя бы одну категорию', color: 'error' })
 
   submitting.value = true
   try {
     const fd = new FormData()
     fd.append('title', title.value.trim())
     fd.append('description', description.value.trim())
-    for (const t of selectedTags.value) fd.append('tags', t)
+    for (const t of selectedCategories.value) fd.append('categories', t)
     if (imageFile.value) fd.append('image', imageFile.value)
     if (removeImage.value) fd.append('removeImage', 'true')
 
     await $fetch(`/api/recipes/${route.params.id}`, { method: 'PUT', body: fd })
     toast.add({ title: 'Сохранено', color: 'success' })
+    await refreshNuxtData(RECIPES_KEY)
     await router.push(`/recipes/${route.params.id}`)
   } catch (e: any) {
     toast.add({ title: 'Ошибка', description: e?.data?.statusMessage, color: 'error' })
@@ -94,16 +102,16 @@ async function submit() {
         </div>
       </UFormField>
 
-      <UFormField label="Теги" required>
+      <UFormField label="Категории" required>
         <div class="flex flex-wrap gap-2">
           <UButton
-            v-for="tag in TAGS"
-            :key="tag.value"
-            :variant="selectedTags.includes(tag.value) ? 'solid' : 'soft'"
-            :color="selectedTags.includes(tag.value) ? 'primary' : 'neutral'"
-            @click="toggleTag(tag.value)"
+            v-for="category in categoryOptions"
+            :key="category.value"
+            :variant="selectedCategories.includes(category.value) ? 'solid' : 'soft'"
+            :color="selectedCategories.includes(category.value) ? 'primary' : 'neutral'"
+            @click="toggleCategory(category.value)"
           >
-            {{ tag.label }}
+            {{ category.label }}
           </UButton>
         </div>
       </UFormField>

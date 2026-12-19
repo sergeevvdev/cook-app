@@ -4,30 +4,34 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 const open = ref(true)
 const drawerOpen = ref(false)
 
-const { data: recipes, pending, refresh } = useRecipes()
+const route = useRoute()
+const { data: recipes, refresh } = await useRecipes()
 
-console.log(recipes)
 async function onRecipeCreated() {
   drawerOpen.value = false
   await refresh()
 }
 
-const items: NavigationMenuItem[] = [
-  {
-    label: 'Home',
-    icon: 'i-lucide-house',
-    active: true
-  },
-  {
-    label: 'Inbox',
-    icon: 'i-lucide-inbox',
-    badge: '4'
-  },
-  {
-    label: 'Contacts',
-    icon: 'i-lucide-users'
-  }
-]
+const items = computed<NavigationMenuItem[]>(() => {
+  const categories = [...new Set(recipes.value?.flatMap((recipe) => recipe.categories))]
+  const labelFor = (category: string) => CATEGORY_LABELS[category] ?? category
+  categories.sort((a, b) => labelFor(a).localeCompare(labelFor(b), 'ru'))
+
+  return [
+    {
+      label: 'Все рецепты',
+      icon: 'i-lucide-book-open',
+      to: '/',
+      active: route.path === '/' && !route.query.category
+    },
+    ...categories.map((category) => ({
+      label: labelFor(category),
+      icon: 'i-lucide-folder',
+      to: { path: '/', query: { category } },
+      active: route.path === '/' && route.query.category === category
+    }))
+  ]
+})
 </script>
 
 <template>

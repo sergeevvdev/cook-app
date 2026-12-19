@@ -4,7 +4,7 @@ interface Recipe {
   title: string
   description: string
   imagePath: string | null
-  tags: string[]
+  categories: string[]
 }
 
 defineProps<{ recipe: Recipe }>()
@@ -28,8 +28,8 @@ defineProps<{ recipe: Recipe }>()
         <div class="p-4">
           <h3 class="mb-2 line-clamp-2 text-lg font-semibold">{{ recipe.title }}</h3>
           <div class="flex flex-wrap gap-1">
-            <UBadge v-for="tag in recipe.tags" :key="tag" variant="soft" size="sm">
-              {{ TAG_LABELS[tag] || tag }}
+            <UBadge v-for="category in recipe.categories" :key="category" variant="soft" size="sm">
+              {{ CATEGORY_LABELS[category] || category }}
             </UBadge>
           </div>
         </div>

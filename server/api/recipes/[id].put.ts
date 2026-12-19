@@ -16,9 +16,9 @@ export default defineEventHandler(async (event) => {
 
   let title = existing.title
   let description = existing.description
-  let tags = existing.tags
-  const newTags: string[] = []
-  let hasTagsField = false
+  let categories = existing.categories
+  const newCategories: string[] = []
+  let hasCategoriesField = false
   let imageBuffer: Buffer | null = null
   let imageExt = ''
   let removeImage = false
@@ -26,9 +26,9 @@ export default defineEventHandler(async (event) => {
   for (const part of parts) {
     if (part.name === 'title') title = part.data.toString('utf-8').trim()
     else if (part.name === 'description') description = part.data.toString('utf-8').trim()
-    else if (part.name === 'tags') {
-      hasTagsField = true
-      newTags.push(part.data.toString('utf-8'))
+    else if (part.name === 'categories' || part.name === 'tags') {
+      hasCategoriesField = true
+      newCategories.push(part.data.toString('utf-8'))
     } else if (part.name === 'removeImage') {
       removeImage = part.data.toString() === 'true'
     } else if (part.name === 'image' && part.filename) {
@@ -37,11 +37,11 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  if (hasTagsField) tags = newTags
+  if (hasCategoriesField) categories = newCategories
   if (!title) throw createError({ statusCode: 400, statusMessage: 'Название обязательно' })
   if (!description) throw createError({ statusCode: 400, statusMessage: 'Описание обязательно' })
-  if (tags.length === 0)
-    throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы один тег' })
+  if (categories.length === 0)
+    throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы одну категорию' })
 
   let imagePath = existing.imagePath
   if (imageBuffer) {
@@ -62,7 +62,7 @@ export default defineEventHandler(async (event) => {
     .set({
       title,
       description,
-      tags,
+      categories,
       imagePath,
       updatedAt: new Date()
     })
