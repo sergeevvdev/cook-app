@@ -57,7 +57,7 @@ const items = computed<NavigationMenuItem[]>(() => {
         <UNavigationMenu
           :items="items"
           orientation="vertical"
-          :ui="{ link: 'p-1.5 overflow-hidden' }"
+          :ui="{ link: 'gap-2.5 overflow-hidden px-2 py-2' }"
         >
           <template #item-leading="{ item }">
             <span v-if="item.emoji" aria-hidden="true" class="size-5 shrink-0 text-center">{{
