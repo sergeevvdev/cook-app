@@ -5,21 +5,9 @@ const { data, pending, refresh } = await useRecipes()
 const selectedCategory = computed(() =>
   typeof route.query.category === 'string' ? route.query.category : undefined
 )
-const { data: ingredientCatalog, error: catalogError } = await useFetch('/api/ingredient-catalog', {
-  key: 'ingredient-catalog'
-})
-const ingredient = ref<string | undefined>()
-const searchTerm = ref('')
-const searchOpen = ref(false)
-const ingredientQuery = computed(() => ingredientNameKey(searchTerm.value))
-const suggestions = computed(() =>
-  ingredientQuery.value.length < 2
-    ? []
-    : (ingredientCatalog.value?.names ?? [])
-        .filter((name) => ingredientNameKey(name).includes(ingredientQuery.value))
-        .slice(0, 20)
+const ingredient = computed(() =>
+  typeof route.query.ingredient === 'string' ? route.query.ingredient : undefined
 )
-
 const {
   data: search,
   status: searchStatus,
@@ -53,26 +41,6 @@ const recipes = computed(() => {
 
 <template>
   <main class="mx-auto max-w-6xl px-4 py-6">
-    <UInputMenu
-      v-model="ingredient"
-      v-model:search-term="searchTerm"
-      :open="searchOpen && ingredientQuery.length >= 2"
-      :items="suggestions"
-      icon="i-lucide-search"
-      clear
-      ignore-filter
-      aria-label="Поиск по ингредиенту"
-      placeholder="Найти по ингредиенту"
-      class="mb-6 w-full sm:max-w-sm"
-      @update:open="searchOpen = $event"
-    >
-      <template #empty>Ингредиенты не найдены</template>
-    </UInputMenu>
-
-    <p v-if="catalogError" class="text-error mb-4 text-sm" role="status">
-      Не удалось загрузить справочник ингредиентов
-    </p>
-
     <div v-if="loading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <USkeleton v-for="i in 6" :key="i" class="h-72 rounded-xl" />
     </div>

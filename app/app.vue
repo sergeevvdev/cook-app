@@ -68,15 +68,18 @@ const items = computed<NavigationMenuItem[]>(() => {
         </UNavigationMenu>
       </USidebar>
 
-      <div class="flex flex-1 flex-col">
-        <div class="border-default flex h-(--ui-header-height) shrink-0 items-center border-b px-4">
+      <div class="flex min-w-0 flex-1 flex-col">
+        <div
+          class="border-default flex min-h-(--ui-header-height) shrink-0 items-center gap-2 border-b px-4 py-2"
+        >
           <UButton
             icon="i-lucide-panel-left"
             color="neutral"
             variant="ghost"
-            aria-label="Toggle sidebar"
+            aria-label="Переключить боковое меню"
             @click="open = !open"
           />
+          <RecipeIngredientSearch />
         </div>
 
         <div class="flex-1 p-4">
