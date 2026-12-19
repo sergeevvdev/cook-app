@@ -12,7 +12,8 @@ const toast = useToast()
 const ingredientRows = ref<RecipeIngredient[]>([])
 const title = ref('')
 const description = ref('')
-const selectedCategories = ref<string[]>([])
+const category = ref('')
+const categoryEmoji = ref('')
 const imageFile = ref<File | null>(null)
 const previewUrl = ref<string | null>(null)
 const submitting = ref(false)
@@ -30,12 +31,6 @@ function onFileChange(e: Event) {
   imageFile.value = input.files?.[0] ?? null
 }
 
-function toggleCategory(value: string) {
-  const i = selectedCategories.value.indexOf(value)
-  if (i >= 0) selectedCategories.value.splice(i, 1)
-  else selectedCategories.value.push(value)
-}
-
 function onCancel() {
   emit('cancel')
 }
@@ -43,8 +38,6 @@ function onCancel() {
 async function submit() {
   if (!title.value.trim()) return toast.add({ title: 'Введите название', color: 'error' })
   if (!description.value.trim()) return toast.add({ title: 'Введите описание', color: 'error' })
-  if (selectedCategories.value.length === 0)
-    return toast.add({ title: 'Выберите хотя бы одну категорию', color: 'error' })
 
   submitting.value = true
   try {
@@ -52,11 +45,12 @@ async function submit() {
     fd.append('ingredients', JSON.stringify(ingredientRows.value))
     fd.append('title', title.value.trim())
     fd.append('description', description.value.trim())
-    for (const t of selectedCategories.value) fd.append('categories', t)
+    fd.append('category', category.value)
+    fd.append('categoryEmoji', categoryEmoji.value)
     if (imageFile.value) fd.append('image', imageFile.value)
 
     const res = await $fetch<{ id: string }>('/api/recipes', { method: 'POST', body: fd })
-    await refreshNuxtData('ingredient-catalog')
+    await refreshNuxtData(['ingredient-catalog', 'category-catalog'])
     toast.add({ title: 'Рецепт создан', color: 'success' })
     emit('success', res.id)
   } catch (e: any) {
@@ -104,19 +98,7 @@ async function submit() {
         </div>
       </UFormField>
 
-      <UFormField label="Категории" required>
-        <div class="flex flex-wrap gap-2">
-          <UButton
-            v-for="category in CATEGORIES"
-            :key="category.value"
-            :variant="selectedCategories.includes(category.value) ? 'solid' : 'soft'"
-            :color="selectedCategories.includes(category.value) ? 'primary' : 'neutral'"
-            @click="toggleCategory(category.value)"
-          >
-            {{ category.label }}
-          </UButton>
-        </div>
-      </UFormField>
+      <RecipeCategoryField v-model="category" v-model:emoji="categoryEmoji" />
 
       <RecipeIngredientsEditor v-model="ingredientRows" />
 
