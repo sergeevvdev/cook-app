@@ -40,7 +40,8 @@ export default defineEventHandler(async (event) => {
   if (hasTagsField) tags = newTags
   if (!title) throw createError({ statusCode: 400, statusMessage: 'Название обязательно' })
   if (!description) throw createError({ statusCode: 400, statusMessage: 'Описание обязательно' })
-  if (tags.length === 0) throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы один тег' })
+  if (tags.length === 0)
+    throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы один тег' })
 
   let imagePath = existing.imagePath
   if (imageBuffer) {
@@ -57,9 +58,16 @@ export default defineEventHandler(async (event) => {
     imagePath = null
   }
 
-  db.update(recipes).set({
-    title, description, tags, imagePath, updatedAt: new Date(),
-  }).where(eq(recipes.id, id)).run()
+  db.update(recipes)
+    .set({
+      title,
+      description,
+      tags,
+      imagePath,
+      updatedAt: new Date()
+    })
+    .where(eq(recipes.id, id))
+    .run()
 
   return { ok: true }
 })

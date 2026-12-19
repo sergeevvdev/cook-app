@@ -1,2 +1,51 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --font-sans: 'Nunito', sans-serif;
+  --font-weight-normal: 500;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+}
+
+@theme static {
+  --color-custom-primary-50: oklch(98.4% 0.014 180.72);
+  --color-custom-primary-100: oklch(91.5% 0.053 180.343);
+  --color-custom-primary-200: oklch(84.3% 0.095 180.576);
+  --color-custom-primary-300: oklch(76.7% 0.137 181.18);
+  --color-custom-primary-400: oklch(68.8% 0.123 182.05);
+  --color-custom-primary-500: oklch(60.8% 0.108 183.134);
+  --color-custom-primary-600: oklch(52.9% 0.094 184.403);
+  --color-custom-primary-700: oklch(45.2% 0.079 185.853);
+  --color-custom-primary-800: oklch(37.5% 0.065 187.502);
+  --color-custom-primary-900: oklch(29.9% 0.052 189.427);
+  --color-custom-primary-950: oklch(22.5% 0.039 192.524);
+}
+
+@layer base {
+  body {
+    font-weight: 500;
+  }
+}
+
+:root {
+  --ui-radius: 0.75rem;
+}
+
+:root,
+.light {
+  --ui-bg: var(--ui-color-neutral-50);
+  --ui-bg-muted: var(--ui-color-neutral-100);
+  --ui-text-inverted: var(--ui-color-neutral-50);
+}
+
+.dark {
+  --ui-text-highlighted: var(--ui-color-neutral-50);
+  --ui-bg-inverted: var(--ui-color-neutral-50);
+  --ui-border-inverted: var(--ui-color-neutral-50);
+  --ui-bg: var(--ui-color-neutral-900);
+  --ui-bg-muted: var(--ui-color-neutral-800);
+  --ui-text-inverted: var(--ui-color-neutral-900);
+}

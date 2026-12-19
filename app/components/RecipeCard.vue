@@ -11,27 +11,24 @@ defineProps<{ recipe: Recipe }>()
 </script>
 
 <template>
-  <div class="relative group">
+  <div class="group relative">
     <NuxtLink :to="`/recipes/${recipe.id}`" class="block">
-      <div class="rounded-xl overflow-hidden border border-default bg-elevated hover:shadow-lg transition">
-        <div class="aspect-video bg-muted flex items-center justify-center overflow-hidden">
+      <div
+        class="border-default bg-elevated overflow-hidden rounded-xl border transition hover:shadow-lg"
+      >
+        <div class="bg-muted flex aspect-video items-center justify-center overflow-hidden">
           <img
-              v-if="recipe.imagePath"
-              :src="recipe.imagePath"
-              :alt="recipe.title"
-              class="w-full h-full object-cover"
+            v-if="recipe.imagePath"
+            :src="recipe.imagePath"
+            :alt="recipe.title"
+            class="h-full w-full object-cover"
           />
-          <UIcon v-else name="i-lucide-image" class="w-12 h-12 text-muted" />
+          <UIcon v-else name="i-lucide-image" class="text-muted h-12 w-12" />
         </div>
         <div class="p-4">
-          <h3 class="font-semibold text-lg line-clamp-2 mb-2">{{ recipe.title }}</h3>
+          <h3 class="mb-2 line-clamp-2 text-lg font-semibold">{{ recipe.title }}</h3>
           <div class="flex flex-wrap gap-1">
-            <UBadge
-                v-for="tag in recipe.tags"
-                :key="tag"
-                variant="soft"
-                size="sm"
-            >
+            <UBadge v-for="tag in recipe.tags" :key="tag" variant="soft" size="sm">
               {{ TAG_LABELS[tag] || tag }}
             </UBadge>
           </div>
@@ -40,12 +37,12 @@ defineProps<{ recipe: Recipe }>()
     </NuxtLink>
 
     <UButton
-        :to="`/recipes/${recipe.id}/edit`"
-        icon="i-lucide-pencil"
-        size="sm"
-        color="neutral"
-        variant="solid"
-        class="absolute top-2 right-2"
+      :to="`/recipes/${recipe.id}/edit`"
+      icon="i-lucide-pencil"
+      size="sm"
+      color="neutral"
+      variant="solid"
+      class="absolute top-2 right-2"
     />
   </div>
 </template>

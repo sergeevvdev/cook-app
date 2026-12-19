@@ -24,7 +24,8 @@ export default defineEventHandler(async (event) => {
 
   if (!title) throw createError({ statusCode: 400, statusMessage: 'Название обязательно' })
   if (!description) throw createError({ statusCode: 400, statusMessage: 'Описание обязательно' })
-  if (tags.length === 0) throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы один тег' })
+  if (tags.length === 0)
+    throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы один тег' })
 
   let imagePath: string | null = null
   if (imageBuffer) {
@@ -35,10 +36,17 @@ export default defineEventHandler(async (event) => {
 
   const now = new Date()
   const id = randomUUID()
-  db.insert(recipes).values({
-    id, title, description, tags, imagePath,
-    createdAt: now, updatedAt: now,
-  }).run()
+  db.insert(recipes)
+    .values({
+      id,
+      title,
+      description,
+      tags,
+      imagePath,
+      createdAt: now,
+      updatedAt: now
+    })
+    .run()
 
   return { id }
 })

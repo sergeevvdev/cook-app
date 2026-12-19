@@ -36,7 +36,8 @@ function toggleTag(value: string) {
 async function submit() {
   if (!title.value.trim()) return toast.add({ title: 'Введите название', color: 'error' })
   if (!description.value.trim()) return toast.add({ title: 'Введите описание', color: 'error' })
-  if (selectedTags.value.length === 0) return toast.add({ title: 'Выберите хотя бы один тег', color: 'error' })
+  if (selectedTags.value.length === 0)
+    return toast.add({ title: 'Выберите хотя бы один тег', color: 'error' })
 
   submitting.value = true
   try {
@@ -59,43 +60,48 @@ async function submit() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-default">
-    <header class="border-b border-default">
-      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-        <UButton :to="`/recipes/${route.params.id}`" icon="i-lucide-arrow-left" variant="ghost" color="neutral" />
+  <div class="bg-default min-h-screen">
+    <header class="border-default border-b">
+      <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+        <UButton
+          icon="i-lucide-arrow-left"
+          variant="ghost"
+          color="neutral"
+          @click="router.back()"
+        />
         <h1 class="text-xl font-semibold">Редактирование</h1>
       </div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <main class="mx-auto max-w-3xl space-y-6 px-4 py-6">
       <UFormField label="Название" required>
         <UInput v-model="title" class="w-full" />
       </UFormField>
 
       <UFormField label="Фото">
         <div v-if="recipe?.imagePath && !removeImage" class="mb-3">
-          <img :src="recipe.imagePath" class="max-h-60 rounded-lg border border-default mb-2" />
+          <img :src="recipe.imagePath" class="border-default mb-2 max-h-60 rounded-lg border" />
           <UCheckbox v-model="removeImage" label="Удалить текущее фото" />
         </div>
         <input
-            type="file"
-            accept="image/*"
-            @change="onFileChange"
-            class="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-white hover:file:bg-primary/90 cursor-pointer"
+          type="file"
+          accept="image/*"
+          @change="onFileChange"
+          class="text-muted file:bg-primary hover:file:bg-primary/90 block w-full cursor-pointer text-sm file:mr-4 file:rounded-md file:border-0 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
         />
         <div v-if="previewUrl" class="mt-3">
-          <img :src="previewUrl" class="max-h-60 rounded-lg border border-default" />
+          <img :src="previewUrl" class="border-default max-h-60 rounded-lg border" />
         </div>
       </UFormField>
 
       <UFormField label="Теги" required>
         <div class="flex flex-wrap gap-2">
           <UButton
-              v-for="tag in TAGS"
-              :key="tag.value"
-              :variant="selectedTags.includes(tag.value) ? 'solid' : 'soft'"
-              :color="selectedTags.includes(tag.value) ? 'primary' : 'neutral'"
-              @click="toggleTag(tag.value)"
+            v-for="tag in TAGS"
+            :key="tag.value"
+            :variant="selectedTags.includes(tag.value) ? 'solid' : 'soft'"
+            :color="selectedTags.includes(tag.value) ? 'primary' : 'neutral'"
+            @click="toggleTag(tag.value)"
           >
             {{ tag.label }}
           </UButton>
@@ -103,7 +109,7 @@ async function submit() {
       </UFormField>
 
       <UFormField label="Описание" required>
-        <UTextarea v-model="description" :rows="8" class="w-full" />
+        <RecipeDescriptionEditor v-model="description" />
       </UFormField>
 
       <div class="flex gap-2">
