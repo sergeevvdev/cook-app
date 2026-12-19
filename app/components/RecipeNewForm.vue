@@ -9,7 +9,7 @@ const toast = useToast()
 
 const title = ref('')
 const description = ref('')
-const selectedTags = ref<string[]>([])
+const selectedCategories = ref<string[]>([])
 const imageFile = ref<File | null>(null)
 const previewUrl = ref<string | null>(null)
 const submitting = ref(false)
@@ -27,10 +27,10 @@ function onFileChange(e: Event) {
   imageFile.value = input.files?.[0] ?? null
 }
 
-function toggleTag(value: string) {
-  const i = selectedTags.value.indexOf(value)
-  if (i >= 0) selectedTags.value.splice(i, 1)
-  else selectedTags.value.push(value)
+function toggleCategory(value: string) {
+  const i = selectedCategories.value.indexOf(value)
+  if (i >= 0) selectedCategories.value.splice(i, 1)
+  else selectedCategories.value.push(value)
 }
 
 function onCancel() {
@@ -40,15 +40,15 @@ function onCancel() {
 async function submit() {
   if (!title.value.trim()) return toast.add({ title: 'Введите название', color: 'error' })
   if (!description.value.trim()) return toast.add({ title: 'Введите описание', color: 'error' })
-  if (selectedTags.value.length === 0)
-    return toast.add({ title: 'Выберите хотя бы один тег', color: 'error' })
+  if (selectedCategories.value.length === 0)
+    return toast.add({ title: 'Выберите хотя бы одну категорию', color: 'error' })
 
   submitting.value = true
   try {
     const fd = new FormData()
     fd.append('title', title.value.trim())
     fd.append('description', description.value.trim())
-    for (const t of selectedTags.value) fd.append('tags', t)
+    for (const t of selectedCategories.value) fd.append('categories', t)
     if (imageFile.value) fd.append('image', imageFile.value)
 
     const res = await $fetch<{ id: string }>('/api/recipes', { method: 'POST', body: fd })
@@ -91,16 +91,16 @@ async function submit() {
         </div>
       </UFormField>
 
-      <UFormField label="Теги" required>
+      <UFormField label="Категории" required>
         <div class="flex flex-wrap gap-2">
           <UButton
-            v-for="tag in TAGS"
-            :key="tag.value"
-            :variant="selectedTags.includes(tag.value) ? 'solid' : 'soft'"
-            :color="selectedTags.includes(tag.value) ? 'primary' : 'neutral'"
-            @click="toggleTag(tag.value)"
+            v-for="category in CATEGORIES"
+            :key="category.value"
+            :variant="selectedCategories.includes(category.value) ? 'solid' : 'soft'"
+            :color="selectedCategories.includes(category.value) ? 'primary' : 'neutral'"
+            @click="toggleCategory(category.value)"
           >
-            {{ tag.label }}
+            {{ category.label }}
           </UButton>
         </div>
       </UFormField>

@@ -2,9 +2,10 @@ import { desc } from 'drizzle-orm'
 
 export default defineEventHandler((event) => {
   const query = getQuery(event)
-  const tag = typeof query.tag === 'string' ? query.tag : null
+  const requestedCategory = query.category ?? query.tag
+  const category = typeof requestedCategory === 'string' ? requestedCategory : null
 
   let rows = db.select().from(recipes).orderBy(desc(recipes.createdAt)).all()
-  if (tag) rows = rows.filter((r) => r.tags.includes(tag))
+  if (category) rows = rows.filter((r) => r.categories.includes(category))
   return rows
 })

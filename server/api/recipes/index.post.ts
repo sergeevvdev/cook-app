@@ -8,14 +8,15 @@ export default defineEventHandler(async (event) => {
 
   let title = ''
   let description = ''
-  const tags: string[] = []
+  const categories: string[] = []
   let imageBuffer: Buffer | null = null
   let imageExt = ''
 
   for (const part of parts) {
     if (part.name === 'title') title = part.data.toString('utf-8').trim()
     else if (part.name === 'description') description = part.data.toString('utf-8').trim()
-    else if (part.name === 'tags') tags.push(part.data.toString('utf-8'))
+    else if (part.name === 'categories' || part.name === 'tags')
+      categories.push(part.data.toString('utf-8'))
     else if (part.name === 'image' && part.filename) {
       imageBuffer = part.data
       imageExt = extname(part.filename).toLowerCase()
@@ -24,8 +25,8 @@ export default defineEventHandler(async (event) => {
 
   if (!title) throw createError({ statusCode: 400, statusMessage: 'Название обязательно' })
   if (!description) throw createError({ statusCode: 400, statusMessage: 'Описание обязательно' })
-  if (tags.length === 0)
-    throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы один тег' })
+  if (categories.length === 0)
+    throw createError({ statusCode: 400, statusMessage: 'Выберите хотя бы одну категорию' })
 
   let imagePath: string | null = null
   if (imageBuffer) {
@@ -41,7 +42,7 @@ export default defineEventHandler(async (event) => {
       id,
       title,
       description,
-      tags,
+      categories,
       imagePath,
       createdAt: now,
       updatedAt: now
