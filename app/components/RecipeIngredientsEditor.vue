@@ -92,8 +92,7 @@ function endDrag() {
   )
 }
 
-function setAmount(row: ReturnType<typeof makeRow>, event: Event) {
-  const value = (event.target as HTMLSelectElement).value
+function setAmount(row: ReturnType<typeof makeRow>, value: string) {
   row.customAmount = value === customValue
   row.amount = row.customAmount ? '' : value
 }
@@ -138,16 +137,15 @@ function setAmount(row: ReturnType<typeof makeRow>, event: Event) {
         @update:open="row.open = $event"
       />
       <div class="col-start-2 row-start-2 min-w-0 space-y-1 sm:col-start-3 sm:row-start-1">
-        <select
-          class="bg-default text-default ring-accented focus:ring-primary w-full rounded-md px-2 py-1.5 text-base ring ring-inset focus:ring-2 focus:outline-none"
+        <IngredientNativeSelect
           :aria-label="`Количество ингредиента ${index + 1}`"
-          :value="row.customAmount ? customValue : row.amount"
-          @change="setAmount(row, $event)"
+          :model-value="row.customAmount ? customValue : row.amount"
+          @update:model-value="setAmount(row, $event)"
         >
           <option value="">Количество</option>
           <option v-for="amount in commonAmounts" :key="amount">{{ amount }}</option>
           <option :value="customValue">Другое…</option>
-        </select>
+        </IngredientNativeSelect>
         <UInput
           v-if="row.customAmount"
           v-model="row.amount"
@@ -158,14 +156,15 @@ function setAmount(row: ReturnType<typeof makeRow>, event: Event) {
           class="w-full"
         />
       </div>
-      <select
-        v-model="row.unit"
-        class="bg-default text-default ring-accented focus:ring-primary col-start-3 row-start-2 w-full min-w-0 rounded-md px-2 py-1.5 text-base ring ring-inset focus:ring-2 focus:outline-none sm:col-start-4 sm:row-start-1"
-        :aria-label="`Единица измерения ингредиента ${index + 1}`"
-      >
-        <option value="">Ед. изм.</option>
-        <option v-for="unit in catalog?.units" :key="unit">{{ unit }}</option>
-      </select>
+      <div class="col-start-3 row-start-2 min-w-0 sm:col-start-4 sm:row-start-1">
+        <IngredientNativeSelect
+          v-model="row.unit"
+          :aria-label="`Единица измерения ингредиента ${index + 1}`"
+        >
+          <option value="">Ед. изм.</option>
+          <option v-for="unit in catalog?.units" :key="unit">{{ unit }}</option>
+        </IngredientNativeSelect>
+      </div>
       <UButton
         type="button"
         icon="i-lucide-trash-2"
