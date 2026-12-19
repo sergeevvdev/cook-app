@@ -13,7 +13,7 @@ const ingredientRows = ref<RecipeIngredient[]>([])
 const title = ref('')
 const description = ref('')
 const category = ref('')
-const categoryEmoji = ref('')
+const categoryIcon = ref<string | undefined>()
 const imageFile = ref<File | null>(null)
 const previewUrl = ref<string | null>(null)
 const submitting = ref(false)
@@ -46,7 +46,7 @@ async function submit() {
     fd.append('title', title.value.trim())
     fd.append('description', description.value.trim())
     fd.append('category', category.value)
-    fd.append('categoryEmoji', categoryEmoji.value)
+    if (categoryIcon.value !== undefined) fd.append('categoryIcon', categoryIcon.value)
     if (imageFile.value) fd.append('image', imageFile.value)
 
     const res = await $fetch<{ id: string }>('/api/recipes', { method: 'POST', body: fd })
@@ -98,7 +98,7 @@ async function submit() {
         </div>
       </UFormField>
 
-      <RecipeCategoryField v-model="category" v-model:emoji="categoryEmoji" />
+      <RecipeCategoryField v-model="category" v-model:icon="categoryIcon" />
 
       <RecipeIngredientsEditor v-model="ingredientRows" />
 

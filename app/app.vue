@@ -15,7 +15,7 @@ async function onRecipeCreated() {
 const items = computed<NavigationMenuItem[]>(() => {
   const counts = new Map<
     number,
-    { id: number; name: string; emoji: string | null; count: number }
+    { id: number; name: string; emoji: string | null; icon: string | null; count: number }
   >()
   for (const { category } of recipes.value ?? []) {
     if (!category) continue
@@ -35,7 +35,7 @@ const items = computed<NavigationMenuItem[]>(() => {
     },
     ...categories.map((category) => ({
       label: category.name,
-      icon: category.emoji ? undefined : 'i-lucide-folder',
+      icon: category.emoji ? undefined : (category.icon ?? DEFAULT_CATEGORY_ICON),
       emoji: category.emoji,
       badge: category.count,
       to: { path: '/', query: { category: String(category.id) } },

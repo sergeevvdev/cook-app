@@ -11,7 +11,7 @@ const ingredientRows = ref<RecipeIngredient[]>(recipe.value?.ingredients ?? [])
 const title = ref(recipe.value?.title || '')
 const description = ref(recipe.value?.description || '')
 const category = ref(recipe.value?.category?.name ?? '')
-const categoryEmoji = ref('')
+const categoryIcon = ref<string | undefined>()
 const imageFile = ref<File | null>(null)
 const removeImage = ref(false)
 const previewUrl = ref<string | null>(null)
@@ -42,7 +42,7 @@ async function submit() {
     fd.append('title', title.value.trim())
     fd.append('description', description.value.trim())
     fd.append('category', category.value)
-    fd.append('categoryEmoji', categoryEmoji.value)
+    if (categoryIcon.value !== undefined) fd.append('categoryIcon', categoryIcon.value)
     if (imageFile.value) fd.append('image', imageFile.value)
     if (removeImage.value) fd.append('removeImage', 'true')
 
@@ -94,7 +94,7 @@ async function submit() {
         </div>
       </UFormField>
 
-      <RecipeCategoryField v-model="category" v-model:emoji="categoryEmoji" />
+      <RecipeCategoryField v-model="category" v-model:icon="categoryIcon" />
 
       <RecipeIngredientsEditor v-model="ingredientRows" />
 

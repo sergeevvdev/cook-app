@@ -4,7 +4,7 @@ interface Recipe {
   title: string
   description: string
   imagePath: string | null
-  category: { id: number; name: string; emoji: string | null } | null
+  category: { id: number; name: string; emoji: string | null; icon: string | null } | null
 }
 
 defineProps<{ recipe: Recipe }>()
@@ -28,7 +28,12 @@ defineProps<{ recipe: Recipe }>()
         <div class="p-4">
           <h3 class="mb-2 line-clamp-2 text-lg font-semibold">{{ recipe.title }}</h3>
           <div class="flex flex-wrap gap-1">
-            <UBadge v-if="recipe.category" variant="soft" size="sm">
+            <UBadge
+              v-if="recipe.category"
+              :icon="recipe.category.icon ?? undefined"
+              variant="soft"
+              size="sm"
+            >
               {{ [recipe.category.emoji, recipe.category.name].filter(Boolean).join(' ') }}
             </UBadge>
           </div>

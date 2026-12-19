@@ -17,7 +17,8 @@ sqlite
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
     name_key TEXT NOT NULL UNIQUE,
-    emoji TEXT
+    emoji TEXT,
+    icon TEXT
   );
   CREATE TABLE IF NOT EXISTS recipes (
     id TEXT PRIMARY KEY,
@@ -47,6 +48,11 @@ sqlite
 `)
     const insertUnit = sqlite.prepare('INSERT OR IGNORE INTO ingredient_units (name) VALUES (?)')
     for (const unit of INGREDIENT_UNITS) insertUnit.run(unit)
+
+    const categoryColumns = sqlite.pragma('table_info(categories)') as { name: string }[]
+    if (!categoryColumns.some(({ name }) => name === 'icon')) {
+      sqlite.exec('ALTER TABLE categories ADD COLUMN icon TEXT')
+    }
 
     migrateRecipeCategories(sqlite)
   })

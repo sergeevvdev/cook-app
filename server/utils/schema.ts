@@ -4,7 +4,8 @@ export const categories = sqliteTable('categories', {
   id: integer('id').primaryKey(),
   name: text('name').notNull(),
   nameKey: text('name_key').notNull().unique(),
-  emoji: text('emoji')
+  emoji: text('emoji'),
+  icon: text('icon')
 })
 
 export const recipes = sqliteTable('recipes', {

@@ -3,7 +3,8 @@ import { eq, getTableColumns } from 'drizzle-orm'
 export const categoryFields = {
   id: categories.id,
   name: categories.name,
-  emoji: categories.emoji
+  emoji: categories.emoji,
+  icon: categories.icon
 }
 
 export function selectRecipesWithCategory() {
@@ -25,13 +26,18 @@ export function readRecipeCategory(parts: { name?: string; data: Buffer }[]) {
       .find((part) => part.name === 'categoryEmoji')
       ?.data.toString('utf-8')
       .trim() || null
+  const iconField = parts.find((part) => part.name === 'categoryIcon')
+  const icon = iconField ? iconField.data.toString('utf-8').trim() || null : undefined
   if (!name) return null
+  if (icon && !CATEGORY_ICONS.some((option) => option.icon === icon)) {
+    throw createError({ statusCode: 400, statusMessage: 'Выберите иконку из списка' })
+  }
   if (name.length > 80)
     throw createError({ statusCode: 400, statusMessage: 'Название категории слишком длинное' })
   if (emoji && (emoji.length > 32 || !emojiPattern.test(emoji))) {
     throw createError({ statusCode: 400, statusMessage: 'Введите один эмодзи для категории' })
   }
-  return { name, emoji }
+  return { name, emoji, icon }
 }
 
 export function resolveRecipeCategory(
@@ -40,10 +46,12 @@ export function resolveRecipeCategory(
 ) {
   if (!category) return null
   const nameKey = categoryNameKey(category.name)
-  tx.insert(categories)
-    .values({ ...category, nameKey })
-    .onConflictDoNothing()
-    .run()
+  const { icon, emoji, name } = category
+  const insert = tx
+    .insert(categories)
+    .values({ name, nameKey, icon, emoji: icon === undefined ? emoji : null })
+  if (icon === undefined) insert.onConflictDoNothing().run()
+  else insert.onConflictDoUpdate({ target: categories.nameKey, set: { icon, emoji: null } }).run()
   const stored = tx
     .select({ id: categories.id })
     .from(categories)
