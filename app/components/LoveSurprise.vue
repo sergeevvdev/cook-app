@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import confetti from 'canvas-confetti'
 
-const { open } = useLoveSurprise()
+const { open, complete } = useLoveSurprise()
 const heart = useTemplateRef<HTMLCanvasElement>('heart')
 const cover = useTemplateRef<HTMLCanvasElement>('cover')
 
@@ -28,6 +28,7 @@ async function burstHeart() {
       }
     : { x: 0.5, y: 0.5 }
 
+  complete()
   closeImmediately.value = true
   open.value = false
   await nextTick()
@@ -141,8 +142,12 @@ function reveal() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   timer = setTimeout(
     () => {
-      if (reducedMotion) open.value = false
-      else void burstHeart()
+      if (reducedMotion) {
+        complete()
+        open.value = false
+      } else {
+        void burstHeart()
+      }
     },
     reducedMotion ? 2500 : inflationDuration
   )

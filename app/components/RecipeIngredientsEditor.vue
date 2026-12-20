@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RecipeIngredient } from '#shared/types/ingredients'
 
-const { ingredientOption } = useLoveSurprise()
+const { ingredientOptions } = useLoveSurprise()
 const model = defineModel<RecipeIngredient[]>({ required: true })
 const { data: catalog } = useFetch('/api/ingredient-catalog', { key: 'ingredient-catalog' })
 const commonAmounts = [
@@ -35,12 +35,7 @@ watch(
 
 function suggestions(name: string) {
   const query = ingredientNameKey(name)
-  return query.length < 3
-    ? []
-    : (catalog.value?.names ?? [])
-        .filter((candidate) => ingredientNameKey(candidate).includes(query))
-        .slice(0, 12)
-        .map(ingredientOption)
+  return query.length < 3 ? [] : ingredientOptions(catalog.value?.names ?? [], query, 12)
 }
 
 async function addRow() {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { ingredientOption } = useLoveSurprise()
+const { ingredientOptions } = useLoveSurprise()
 const { data: ingredientCatalog, error: catalogError } = await useFetch('/api/ingredient-catalog', {
   key: 'ingredient-catalog'
 })
@@ -23,10 +23,7 @@ const ingredientQuery = computed(() => ingredientNameKey(searchTerm.value))
 const suggestions = computed(() =>
   ingredientQuery.value.length < 2
     ? []
-    : (ingredientCatalog.value?.names ?? [])
-        .filter((name) => ingredientNameKey(name).includes(ingredientQuery.value))
-        .slice(0, 20)
-        .map(ingredientOption)
+    : ingredientOptions(ingredientCatalog.value?.names ?? [], ingredientQuery.value, 20)
 )
 </script>
 
