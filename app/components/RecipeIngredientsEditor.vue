@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { RecipeIngredient } from '#shared/types/ingredients'
 
+const { ingredientOption } = useLoveSurprise()
 const model = defineModel<RecipeIngredient[]>({ required: true })
 const { data: catalog } = useFetch('/api/ingredient-catalog', { key: 'ingredient-catalog' })
 const commonAmounts = [
@@ -39,6 +40,7 @@ function suggestions(name: string) {
     : (catalog.value?.names ?? [])
         .filter((candidate) => ingredientNameKey(candidate).includes(query))
         .slice(0, 12)
+        .map(ingredientOption)
 }
 
 async function addRow() {
@@ -127,6 +129,7 @@ function setAmount(row: ReturnType<typeof makeRow>, value: string) {
         v-model="row.name"
         :open="row.open && suggestions(row.name ?? '').length > 0"
         :items="suggestions(row.name ?? '')"
+        value-key="label"
         mode="autocomplete"
         ignore-filter
         :reset-search-term-on-blur="false"

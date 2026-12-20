@@ -128,5 +128,6 @@ const items = computed<NavigationMenuItem[]>(() => {
         </UDrawer>
       </div>
     </div>
+    <LoveSurprise />
   </UApp>
 </template>

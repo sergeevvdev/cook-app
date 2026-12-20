@@ -46,6 +46,10 @@ sqlite
     PRIMARY KEY (recipe_id, position)
   );
 `)
+    sqlite
+      .prepare('INSERT OR IGNORE INTO ingredients (name, name_key) VALUES (?, ?)')
+      .run(LOVE_INGREDIENT_KEY, LOVE_INGREDIENT_KEY)
+
     const insertUnit = sqlite.prepare('INSERT OR IGNORE INTO ingredient_units (name) VALUES (?)')
     for (const unit of INGREDIENT_UNITS) insertUnit.run(unit)
 
