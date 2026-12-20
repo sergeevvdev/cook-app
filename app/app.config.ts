@@ -2,7 +2,7 @@ export default defineAppConfig({
   ui: {
     colors: {
       primary: 'custom-primary',
-      neutral: 'olive'
+      neutral: 'mist'
     },
     input: {
       defaultVariants: {
