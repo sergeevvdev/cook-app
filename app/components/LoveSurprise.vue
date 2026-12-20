@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import confetti from 'canvas-confetti'
+
 const { open } = useLoveSurprise()
 const heart = useTemplateRef<HTMLCanvasElement>('heart')
 const cover = useTemplateRef<HTMLCanvasElement>('cover')
 
 const size = 320
+const revealThreshold = 0.75
+const inflationDuration = 4000
 const phase = ref<'scratch' | 'revealed' | 'burst'>('scratch')
 let brush: CanvasRenderingContext2D | null = null
 let initialArea = 0
@@ -12,19 +16,35 @@ let previous: { x: number; y: number } | undefined
 let frame: number | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
 
-const colors = ['#ea3a64', '#ff8ba0', '#ffbd66', '#f3dd8d', '#ad82ee', '#f66f93']
-const confetti = Array.from({ length: 28 }, (_, index) => {
-  const angle = (index / 28) * 2 * Math.PI
-  const distance = 17 + (index % 5) * 4
-  return {
-    '--confetti-color': colors[index % colors.length],
-    '--burst-x': `${Math.cos(angle) * distance}vmin`,
-    '--burst-y': `${Math.sin(angle) * distance}vmin`,
-    '--fall-y': `${48 + (index % 8) * 4}vmin`,
-    '--spin': `${180 + index * 35}deg`,
-    '--duration': `${980 + (index % 7) * 90}ms`
+const confettiColors = ['#ea3a64', '#ff8ba0', '#ffbd66', '#f3dd8d', '#ad82ee', '#f66f93']
+
+async function burstHeart() {
+  const bounds = heart.value?.getBoundingClientRect()
+  const origin = bounds
+    ? {
+        x: (bounds.left + bounds.width / 2) / window.innerWidth,
+        y: (bounds.top + bounds.height * 0.48) / window.innerHeight
+      }
+    : { x: 0.5, y: 0.5 }
+
+  phase.value = 'burst'
+  try {
+    await confetti({
+      particleCount: 180,
+      spread: 155,
+      angle: 90,
+      startVelocity: 34,
+      gravity: 1.05,
+      ticks: 115,
+      colors: confettiColors,
+      origin,
+      zIndex: 200,
+      disableForReducedMotion: true
+    })
+  } finally {
+    if (phase.value === 'burst') open.value = false
   }
-})
+}
 
 function getHeartPath() {
   const path = new Path2D()
@@ -97,7 +117,7 @@ function erase(event: PointerEvent) {
   if (frame === undefined) {
     frame = requestAnimationFrame(() => {
       frame = undefined
-      if (brush && initialArea && measureCover(brush) / initialArea < 0.4) reveal()
+      if (brush && initialArea && 1 - measureCover(brush) / initialArea >= revealThreshold) reveal()
     })
   }
 }
@@ -121,20 +141,15 @@ function reveal() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   timer = setTimeout(
     () => {
-      if (reducedMotion) {
-        open.value = false
-        return
-      }
-      phase.value = 'burst'
-      timer = setTimeout(() => {
-        open.value = false
-      }, 1550)
+      if (reducedMotion) open.value = false
+      else void burstHeart()
     },
-    reducedMotion ? 2500 : 700
+    reducedMotion ? 2500 : inflationDuration
   )
 }
 
 function reset() {
+  if (phase.value === 'burst') confetti.reset()
   if (timer !== undefined) clearTimeout(timer)
   if (frame !== undefined) cancelAnimationFrame(frame)
   timer = undefined
@@ -150,9 +165,18 @@ onUnmounted(reset)
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Пасхалка" :ui="{ content: 'max-w-md overflow-visible' }">
+  <UModal
+    v-model:open="open"
+    title="Пасхалка"
+    :ui="{
+      content:
+        phase === 'burst'
+          ? 'max-w-md bg-transparent shadow-none ring-0'
+          : 'max-w-md overflow-visible'
+    }"
+  >
     <template #content>
-      <div v-if="open" class="relative p-4 text-center sm:p-6">
+      <div v-if="open && phase !== 'burst'" class="relative p-4 text-center sm:p-6">
         <UButton
           type="button"
           icon="i-lucide-x"
@@ -163,34 +187,31 @@ onUnmounted(reset)
           @click="open = false"
         />
 
-        <p class="text-muted text-sm">Потри сердце, чтобы открыть послание</p>
+        <p class="text-muted text-sm" :class="{ invisible: phase !== 'scratch' }">
+          Потри сердце, чтобы открыть послание
+        </p>
 
-        <div class="love-heart" :class="{ 'love-heart--revealed': phase === 'revealed' }">
-          <template v-if="phase !== 'burst'">
-            <canvas ref="heart" :width="size" :height="size" aria-hidden="true" />
-            <p class="love-message" role="status" :aria-hidden="phase === 'scratch'">
-              Меня разрывает от твоей любви ❤️
-            </p>
-            <canvas
-              v-if="phase === 'scratch'"
-              ref="cover"
-              :width="size"
-              :height="size"
-              aria-hidden="true"
-              class="cursor-crosshair touch-none select-none"
-              @pointerdown.prevent="startScratch"
-              @pointermove="pointer === $event.pointerId && erase($event)"
-              @pointerup="endScratch"
-              @pointercancel="endScratch"
-              @lostpointercapture="endScratch"
-            />
-          </template>
-          <span
-            v-for="(piece, index) in phase === 'burst' ? confetti : []"
-            :key="index"
-            class="love-confetti"
-            :style="piece"
+        <div
+          class="love-heart"
+          :class="{ 'love-heart--revealed': phase === 'revealed' }"
+          :style="{ '--inflation-duration': `${inflationDuration}ms` }"
+        >
+          <canvas ref="heart" :width="size" :height="size" aria-hidden="true" />
+          <p class="love-message" role="status" :aria-hidden="phase === 'scratch'">
+            Меня разрывает от твоей любви ❤️
+          </p>
+          <canvas
+            v-if="phase === 'scratch'"
+            ref="cover"
+            :width="size"
+            :height="size"
             aria-hidden="true"
+            class="cursor-crosshair touch-none select-none"
+            @pointerdown.prevent="startScratch"
+            @pointermove="pointer === $event.pointerId && erase($event)"
+            @pointerup="endScratch"
+            @pointercancel="endScratch"
+            @lostpointercapture="endScratch"
           />
         </div>
 
@@ -237,56 +258,20 @@ onUnmounted(reset)
   pointer-events: none;
 }
 
-.love-confetti {
-  position: absolute;
-  top: 47%;
-  left: 50%;
-  width: 0.52rem;
-  height: 0.78rem;
-  border-radius: 0.15rem;
-  background: var(--confetti-color);
-  pointer-events: none;
-  animation: love-confetti var(--duration) ease-out both;
-}
-
-.love-confetti:nth-child(3n) {
-  width: 0.62rem;
-  height: 0.62rem;
-  border-radius: 50%;
-}
-
 .love-heart--revealed {
-  animation: love-heart-beat 700ms ease-in-out;
+  animation: love-heart-inflate var(--inflation-duration) cubic-bezier(0.2, 0.65, 0.5, 1) both;
 }
 
-@keyframes love-heart-beat {
-  0%,
-  35%,
-  100% {
+@keyframes love-heart-inflate {
+  from {
     transform: scale(1);
   }
-  65% {
-    transform: scale(1.07);
-  }
-}
-
-@keyframes love-confetti {
-  0% {
-    transform: scale(0.4);
-    opacity: 1;
-  }
-  32% {
-    transform: translate(var(--burst-x), var(--burst-y)) rotate(90deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--burst-x), var(--fall-y)) rotate(var(--spin));
-    opacity: 0;
+  to {
+    transform: scale(1.24);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .love-confetti,
   .love-heart--revealed {
     animation: none;
   }
