@@ -24,6 +24,10 @@
   --color-custom-primary-950: oklch(22.5% 0.039 192.524);
 }
 
+html, body {
+  touch-action: manipulation;
+}
+
 @layer base {
   body {
     font-weight: 500;
