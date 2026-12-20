@@ -66,8 +66,11 @@ async function submit() {
 </script>
 
 <template>
-  <div class="bg-default min-h-screen">
-    <header class="border-default border-b">
+  <div
+    class="bg-default flex flex-col"
+    :class="standalone ? 'min-h-screen' : 'min-h-0 flex-1 overflow-hidden'"
+  >
+    <header class="border-default shrink-0 border-b">
       <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
         <UButton
           v-if="standalone"
@@ -81,32 +84,39 @@ async function submit() {
       </div>
     </header>
 
-    <main class="mx-auto max-w-3xl space-y-6 px-4 py-6">
-      <UFormField label="Название" required>
-        <UInput v-model="title" placeholder="Например, овсяная каша" class="w-full" />
-      </UFormField>
+    <div class="flex-1" :class="{ 'min-h-0 overflow-y-auto overscroll-contain': !standalone }">
+      <main class="mx-auto max-w-3xl space-y-6 px-4 py-6">
+        <UFormField label="Название" required>
+          <UInput v-model="title" placeholder="Например, овсяная каша" class="w-full" />
+        </UFormField>
 
-      <UFormField label="Фото">
-        <input
-          type="file"
-          accept="image/*"
-          @change="onFileChange"
-          class="text-muted file:bg-primary hover:file:bg-primary/90 block w-full cursor-pointer text-sm file:mr-4 file:rounded-md file:border-0 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
-        />
-        <div v-if="previewUrl" class="mt-3">
-          <img :src="previewUrl" class="border-default max-h-60 rounded-lg border" />
-        </div>
-      </UFormField>
+        <UFormField label="Фото">
+          <input
+            type="file"
+            accept="image/*"
+            @change="onFileChange"
+            class="text-muted file:bg-primary hover:file:bg-primary/90 block w-full cursor-pointer text-sm file:mr-4 file:rounded-md file:border-0 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
+          />
+          <div v-if="previewUrl" class="mt-3">
+            <img :src="previewUrl" class="border-default max-h-60 rounded-lg border" />
+          </div>
+        </UFormField>
 
-      <RecipeCategoryField v-model="category" v-model:icon="categoryIcon" />
+        <RecipeCategoryField v-model="category" v-model:icon="categoryIcon" />
 
-      <RecipeIngredientsEditor v-model="ingredientRows" />
+        <RecipeIngredientsEditor v-model="ingredientRows" />
 
-      <UFormField label="Описание" required>
-        <RecipeDescriptionEditor v-model="description" />
-      </UFormField>
+        <UFormField label="Описание" required>
+          <RecipeDescriptionEditor v-model="description" />
+        </UFormField>
+      </main>
+    </div>
 
-      <div class="flex gap-2">
+    <footer
+      class="border-default bg-default shrink-0 border-t pb-[env(safe-area-inset-bottom)]"
+      :class="{ 'sticky bottom-0 z-10': standalone }"
+    >
+      <div class="mx-auto flex max-w-3xl gap-2 px-4 py-3">
         <UButton :loading="submitting" :disabled="submitting" icon="i-lucide-check" @click="submit"
           >Добавить</UButton
         >
@@ -114,6 +124,6 @@ async function submit() {
           Отмена
         </UButton>
       </div>
-    </main>
+    </footer>
   </div>
 </template>
