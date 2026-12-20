@@ -11,7 +11,7 @@ defineProps<{ recipe: Recipe }>()
 </script>
 
 <template>
-  <div class="group relative">
+  <div class="recipe-card group relative">
     <NuxtLink :to="`/recipes/${recipe.id}`" class="block">
       <div
         class="border-default bg-elevated overflow-hidden rounded-xl border transition hover:shadow-lg"
@@ -47,7 +47,22 @@ defineProps<{ recipe: Recipe }>()
       size="sm"
       color="neutral"
       variant="solid"
-      class="absolute top-2 right-2"
+      class="absolute top-2 right-2 z-2"
     />
   </div>
 </template>
+
+<style scoped>
+[data-holiday-mode='on'] .recipe-card::before {
+  position: absolute;
+  z-index: 1;
+  top: -0.625rem;
+  right: 0.5rem;
+  left: 0.5rem;
+  height: 1.375rem;
+  background: url('/holiday/snow-edge.webp') center / 100% 4.75rem no-repeat;
+  filter: drop-shadow(0 1px 1px #3f59665c);
+  pointer-events: none;
+  content: '';
+}
+</style>

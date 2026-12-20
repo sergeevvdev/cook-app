@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { ingredientOptions } = useLoveSurprise()
 const { data: ingredientCatalog, error: catalogError } = await useFetch('/api/ingredient-catalog', {
   key: 'ingredient-catalog'
 })
@@ -22,9 +23,7 @@ const ingredientQuery = computed(() => ingredientNameKey(searchTerm.value))
 const suggestions = computed(() =>
   ingredientQuery.value.length < 2
     ? []
-    : (ingredientCatalog.value?.names ?? [])
-        .filter((name) => ingredientNameKey(name).includes(ingredientQuery.value))
-        .slice(0, 20)
+    : ingredientOptions(ingredientCatalog.value?.names ?? [], ingredientQuery.value, 20)
 )
 </script>
 
@@ -35,6 +34,7 @@ const suggestions = computed(() =>
       v-model:search-term="searchTerm"
       :open="searchOpen && ingredientQuery.length >= 2"
       :items="suggestions"
+      value-key="label"
       icon="i-lucide-search"
       clear
       ignore-filter

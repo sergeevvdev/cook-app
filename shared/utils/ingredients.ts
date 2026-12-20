@@ -18,3 +18,5 @@ export function normalizeIngredientName(name: string) {
 export function ingredientNameKey(name: string) {
   return normalizeIngredientName(name).normalize('NFC').toLocaleLowerCase('ru')
 }
+
+export const LOVE_INGREDIENT_KEY = 'любовь'

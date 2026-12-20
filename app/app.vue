@@ -3,6 +3,10 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const open = ref(true)
 const drawerOpen = ref(false)
+const holidayMode = useCookie<boolean>('cook-holiday-mode', {
+  default: () => false,
+  maxAge: 60 * 60 * 24 * 365
+})
 
 const route = useRoute()
 const { data: recipes, refresh } = await useRecipes()
@@ -54,7 +58,7 @@ const items = computed<NavigationMenuItem[]>(() => {
 
 <template>
   <UApp>
-    <div class="flex flex-1">
+    <div class="flex flex-1" :data-holiday-mode="holidayMode ? 'on' : undefined">
       <USidebar
         v-model:open="open"
         collapsible="icon"
@@ -62,6 +66,7 @@ const items = computed<NavigationMenuItem[]>(() => {
         :style="{ '--sidebar-width': '20rem' }"
         variant="floating"
       >
+        <HolidayGarland v-if="holidayMode" />
         <UNavigationMenu
           :items="items"
           orientation="vertical"
@@ -88,6 +93,21 @@ const items = computed<NavigationMenuItem[]>(() => {
             @click="open = !open"
           />
           <RecipeIngredientSearch />
+          <UButton
+            type="button"
+            icon="i-lucide-snowflake"
+            :color="holidayMode ? 'primary' : 'neutral'"
+            :variant="holidayMode ? 'soft' : 'ghost'"
+            :aria-pressed="holidayMode"
+            aria-label="Новогодний режим"
+            title="Новогодний режим"
+            class="ml-auto shrink-0"
+            @click="holidayMode = !holidayMode"
+          />
+        </div>
+
+        <div v-if="holidayMode" class="px-4">
+          <HolidayGarland class="mx-auto max-w-md" />
         </div>
 
         <div class="flex-1 p-4">
@@ -108,5 +128,6 @@ const items = computed<NavigationMenuItem[]>(() => {
         </UDrawer>
       </div>
     </div>
+    <LoveSurprise />
   </UApp>
 </template>
