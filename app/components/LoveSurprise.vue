@@ -8,7 +8,8 @@ const cover = useTemplateRef<HTMLCanvasElement>('cover')
 const size = 320
 const revealThreshold = 0.75
 const inflationDuration = 4000
-const phase = ref<'scratch' | 'revealed' | 'burst'>('scratch')
+const phase = ref<'scratch' | 'revealed'>('scratch')
+const closeImmediately = ref(false)
 let brush: CanvasRenderingContext2D | null = null
 let initialArea = 0
 let pointer: number | undefined
@@ -27,23 +28,22 @@ async function burstHeart() {
       }
     : { x: 0.5, y: 0.5 }
 
-  phase.value = 'burst'
-  try {
-    await confetti({
-      particleCount: 180,
-      spread: 155,
-      angle: 90,
-      startVelocity: 34,
-      gravity: 1.05,
-      ticks: 115,
-      colors: confettiColors,
-      origin,
-      zIndex: 200,
-      disableForReducedMotion: true
-    })
-  } finally {
-    if (phase.value === 'burst') open.value = false
-  }
+  closeImmediately.value = true
+  open.value = false
+  await nextTick()
+
+  return confetti({
+    particleCount: 180,
+    spread: 155,
+    angle: 90,
+    startVelocity: 34,
+    gravity: 1.05,
+    ticks: 115,
+    colors: confettiColors,
+    origin,
+    zIndex: 200,
+    disableForReducedMotion: true
+  })
 }
 
 function getHeartPath() {
@@ -149,7 +149,6 @@ function reveal() {
 }
 
 function reset() {
-  if (phase.value === 'burst') confetti.reset()
   if (timer !== undefined) clearTimeout(timer)
   if (frame !== undefined) cancelAnimationFrame(frame)
   timer = undefined
@@ -160,23 +159,25 @@ function reset() {
   phase.value = 'scratch'
 }
 
-watch(open, reset)
-onUnmounted(reset)
+watch(open, (isOpen) => {
+  reset()
+  if (isOpen) closeImmediately.value = false
+})
+onUnmounted(() => {
+  reset()
+  confetti.reset()
+})
 </script>
 
 <template>
   <UModal
     v-model:open="open"
     title="Пасхалка"
-    :ui="{
-      content:
-        phase === 'burst'
-          ? 'max-w-md bg-transparent shadow-none ring-0'
-          : 'max-w-md overflow-visible'
-    }"
+    :transition="!closeImmediately"
+    :ui="{ content: 'max-w-md overflow-visible' }"
   >
     <template #content>
-      <div v-if="open && phase !== 'burst'" class="relative p-4 text-center sm:p-6">
+      <div v-show="open" class="relative p-4 text-center sm:p-6">
         <UButton
           type="button"
           icon="i-lucide-x"
