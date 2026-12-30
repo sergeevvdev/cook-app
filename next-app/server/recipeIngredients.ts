@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm'
-import type { RecipeIngredient } from '../../shared/types/ingredients'
+import type { RecipeIngredient } from '@/domain/ingredient/types'
 import {
   MAX_RECIPE_INGREDIENTS,
   ingredientNameKey,
   normalizeIngredientName
-} from '../../shared/utils/ingredients'
+} from '@/domain/ingredient/rules'
 import { getDb, type RecipeTransaction } from './db'
 import { RecipeError } from './response'
 import { ingredients, ingredientUnits, recipeIngredients } from './schema'

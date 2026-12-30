@@ -1,5 +1,5 @@
-import { listRecipes, saveRecipe } from '../../../server/recipes'
-import { readForm, recipeResponse } from '../../../server/response'
+import { listRecipes, saveRecipe } from '@/server/recipes'
+import { readForm, recipeResponse } from '@/server/response'
 
 export function GET(request: Request) {
   const { searchParams } = new URL(request.url)

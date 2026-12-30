@@ -1,8 +1,10 @@
+import 'server-only'
+
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { INGREDIENT_UNITS, LOVE_INGREDIENT_KEY } from '../../shared/utils/ingredients'
+import { INGREDIENT_UNITS, LOVE_INGREDIENT_KEY } from '@/domain/ingredient/rules'
 import { migrateRecipeCategories } from './categoryMigration'
 
 function openDatabase() {

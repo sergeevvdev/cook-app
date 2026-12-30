@@ -1,12 +1,12 @@
 import '@mantine/core/styles.css'
 import '@mantine/tiptap/styles.css'
-import './styles.css'
 import { ColorSchemeScript, createTheme, MantineProvider, mantineHtmlProps } from '@mantine/core'
 import type { Metadata, Viewport } from 'next'
 import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
-import { ingredientCatalog, listCategories, listRecipes } from '../server/recipes'
-import { Cookbook } from './cookbook'
+import { listRecipes } from '@/server/recipes'
+import { Cookbook } from './_components/cookbook'
+import { getRecipeEditorCatalogs } from './_lib/recipe-editor-catalogs'
 
 export const metadata: Metadata = { title: 'Книга рецептов' }
 
@@ -24,7 +24,6 @@ const theme = createTheme({
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const preferences = await cookies()
-  const { names, units } = ingredientCatalog()
 
   return (
     <html lang="ru" {...mantineHtmlProps}>
@@ -35,9 +34,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <MantineProvider theme={theme} defaultColorScheme="auto">
           <Cookbook
             recipes={listRecipes()}
-            categories={listCategories()}
-            ingredientNames={names}
-            units={units}
+            catalogs={getRecipeEditorCatalogs()}
             initialHoliday={preferences.get('cook-holiday-mode')?.value === 'true'}
             initialAvailableAfter={Number(preferences.get('cook-love-available-after')?.value) || 0}
           >

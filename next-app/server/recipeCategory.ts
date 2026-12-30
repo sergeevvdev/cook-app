@@ -1,9 +1,5 @@
 import { eq, getTableColumns } from 'drizzle-orm'
-import {
-  CATEGORY_ICONS,
-  categoryNameKey,
-  normalizeCategoryName
-} from '../../shared/utils/categories'
+import { CATEGORY_ICONS, categoryNameKey, normalizeCategoryName } from '@/domain/recipe/categories'
 import { getDb, type RecipeTransaction } from './db'
 import { RecipeError } from './response'
 import { categories, recipes } from './schema'

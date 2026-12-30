@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq, exists } from 'drizzle-orm'
-import { ingredientNameKey } from '../../shared/utils/ingredients'
+import { ingredientNameKey } from '@/domain/ingredient/rules'
 import { getDb } from './db'
 import {
   categoryFields,

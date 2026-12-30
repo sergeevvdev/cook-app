@@ -1,25 +1,19 @@
 'use client'
 
-import { ActionIcon, Autocomplete, Badge, Drawer, NavLink, type OptionsFilter } from '@mantine/core'
-import { BookOpen, PanelLeft, Plus, Search, Snowflake } from 'lucide-react'
+import { ActionIcon, Badge, Drawer, NavLink } from '@mantine/core'
+import { BookOpen, PanelLeft, Plus, Snowflake } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
-import { ingredientNameKey, LOVE_INGREDIENT_KEY } from '../../shared/utils/ingredients'
-import { CookbookContext } from './cookbook-context'
-import { LoveSurprise } from './love-surprise'
-import { CategoryIcon, RecipeForm } from './recipe-form'
-import type { RecipeCardData, RecipeCategory } from './recipe-types'
-import { useVisibleViewport } from './use-visible-viewport'
-
-const filterSearch: OptionsFilter = ({ options, search }) => {
-  const query = ingredientNameKey(search)
-  return query.length < 2
-    ? []
-    : options
-        .filter((item) => 'label' in item && ingredientNameKey(item.label).includes(query))
-        .slice(0, 20)
-}
+import { useState, type ReactNode } from 'react'
+import { ingredientNameKey, LOVE_INGREDIENT_KEY } from '@/domain/ingredient/rules'
+import type { RecipeSummary } from '@/domain/recipe/types'
+import { CategoryIcon } from '@/domain/recipe/ui'
+import { useVisibleViewport } from '@/shared/ui/use-visible-viewport'
+import { IngredientSearch } from '@/widgets/ingredient-search'
+import { LoveSurprise } from '@/widgets/love-surprise'
+import { RecipeEditor, type RecipeEditorCatalogs } from '@/widgets/recipe-editor'
+import { IngredientSurpriseContext, availableIngredientNames } from '../_lib/ingredient-surprise'
+import styles from './cookbook.module.css'
 
 function writeCookie(name: string, value: string | number, maxAge: number) {
   document.cookie = `${name}=${value}; Path=/; Max-Age=${maxAge}; SameSite=Lax`
@@ -27,7 +21,7 @@ function writeCookie(name: string, value: string | number, maxAge: number) {
 
 function Garland() {
   return (
-    <div className="holiday-garland" aria-hidden>
+    <div className={styles['holiday-garland']} aria-hidden>
       {Array.from({ length: 9 }, (_, index) => (
         <span key={index} />
       ))}
@@ -37,17 +31,13 @@ function Garland() {
 
 export function Cookbook({
   recipes,
-  categories,
-  ingredientNames,
-  units,
+  catalogs,
   initialHoliday,
   initialAvailableAfter,
   children
 }: {
-  recipes: RecipeCardData[]
-  categories: RecipeCategory[]
-  ingredientNames: string[]
-  units: string[]
+  recipes: RecipeSummary[]
+  catalogs: RecipeEditorCatalogs
   initialHoliday: boolean
   initialAvailableAfter: number
   children: ReactNode
@@ -63,18 +53,13 @@ export function Cookbook({
   const pathname = usePathname()
   const search = useSearchParams()
   const ingredient = pathname === '/' ? (search.get('ingredient') ?? '') : ''
-  const [term, setTerm] = useState(ingredient)
   const viewport = useVisibleViewport()
   const loveAvailable = Date.now() >= availableAfter
-  const suggestions = loveAvailable
-    ? ingredientNames
-    : ingredientNames.filter((name) => ingredientNameKey(name) !== LOVE_INGREDIENT_KEY)
+  const suggestions = availableIngredientNames(catalogs.ingredientNames, loveAvailable)
   const counts = new Map<number, number>()
   for (const recipe of recipes) {
     if (recipe.category) counts.set(recipe.category.id, (counts.get(recipe.category.id) ?? 0) + 1)
   }
-
-  useEffect(() => setTerm(ingredient), [ingredient, pathname])
 
   function toggleMenu() {
     if (window.matchMedia('(min-width: 64rem)').matches) setSidebar(!sidebar)
@@ -123,7 +108,7 @@ export function Cookbook({
           rightSection={compact ? undefined : <Badge variant="light">{recipes.length}</Badge>}
           onClick={() => setMobileSidebar(false)}
         />
-        {categories
+        {catalogs.categories
           .filter(({ id }) => counts.has(id))
           .map((category) => (
             <NavLink
@@ -151,16 +136,16 @@ export function Cookbook({
   }
 
   return (
-    <CookbookContext.Provider
-      value={{ categories, ingredientNames: suggestions, units, selectSurpriseIngredient }}
+    <IngredientSurpriseContext.Provider
+      value={{ available: loveAvailable, onIngredientSelected: selectSurpriseIngredient }}
     >
-      <div className="cookbook" data-holiday-mode={holiday ? 'on' : undefined}>
-        <aside className="cookbook-sidebar" data-collapsed={!sidebar || undefined}>
+      <div className={styles['cookbook']} data-holiday-mode={holiday ? 'on' : undefined}>
+        <aside className={styles['cookbook-sidebar']} data-collapsed={!sidebar || undefined}>
           {holiday && <Garland />}
           {navigation(!sidebar)}
         </aside>
-        <div className="cookbook-main">
-          <header className="cookbook-header">
+        <div className={styles['cookbook-main']}>
+          <header className={styles['cookbook-header']}>
             <ActionIcon
               size={42}
               variant="subtle"
@@ -170,30 +155,17 @@ export function Cookbook({
             >
               <PanelLeft size={21} aria-hidden />
             </ActionIcon>
-            <Autocomplete
-              className="cookbook-search"
-              aria-label="Поиск по ингредиенту"
-              placeholder="Найти по ингредиенту"
-              size="md"
-              leftSection={<Search size={18} aria-hidden />}
-              clearable
-              clearButtonProps={{ 'aria-label': 'Очистить поиск' }}
-              value={term}
-              onChange={(value) => {
-                setTerm(value)
-                if (!value && ingredient) selectIngredient('')
-              }}
-              onOptionSubmit={selectIngredient}
-              onBlur={() => setTerm(ingredient)}
-              data={suggestions}
-              filter={filterSearch}
-              maxDropdownHeight={240}
+            <IngredientSearch
+              key={pathname}
+              ingredient={ingredient}
+              names={suggestions}
+              onSelect={selectIngredient}
             />
             <ActionIcon
               size={42}
               variant={holiday ? 'light' : 'subtle'}
               color={holiday ? 'teal' : 'gray'}
-              className="holiday-toggle"
+              className={styles['holiday-toggle']}
               aria-pressed={holiday}
               aria-label="Новогодний режим"
               onClick={() => {
@@ -205,7 +177,7 @@ export function Cookbook({
             </ActionIcon>
           </header>
           {holiday && (
-            <div className="main-garland">
+            <div className={styles['main-garland']}>
               <Garland />
             </div>
           )}
@@ -213,7 +185,7 @@ export function Cookbook({
         </div>
       </div>
       <ActionIcon
-        className="new-recipe-trigger"
+        className={styles['new-recipe-trigger']}
         size={54}
         radius="xl"
         aria-label="Новый рецепт"
@@ -242,18 +214,20 @@ export function Cookbook({
         closeOnClickOutside={false}
         closeButtonProps={{ 'aria-label': 'Закрыть форму', disabled: saving }}
         classNames={{
-          inner: 'recipe-drawer-inner',
-          content: 'recipe-drawer',
-          header: 'recipe-drawer-header',
-          body: 'recipe-drawer-body'
+          inner: styles['recipe-drawer-inner'],
+          content: styles['recipe-drawer'],
+          header: styles['recipe-drawer-header'],
+          body: styles['recipe-drawer-body']
         }}
         styles={{ inner: viewport }}
         removeScrollProps={{ removeScrollBar: false }}
       >
-        <RecipeForm
+        <RecipeEditor
+          catalogs={{ ...catalogs, ingredientNames: suggestions }}
+          onIngredientSelected={selectSurpriseIngredient}
           onCancel={() => setDrawer(false)}
           onSaving={setSaving}
-          onSave={() => {
+          onSaved={() => {
             setDrawer(false)
             router.refresh()
           }}
@@ -262,6 +236,6 @@ export function Cookbook({
       {surprise && (
         <LoveSurprise onClose={() => setSurprise(false)} onComplete={completeSurprise} />
       )}
-    </CookbookContext.Provider>
+    </IngredientSurpriseContext.Provider>
   )
 }

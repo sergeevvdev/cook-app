@@ -8,6 +8,7 @@ import { useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useId, type RefObject } from 'react'
 import type { Editor } from '@tiptap/react'
+import styles from './recipe-editor.module.css'
 
 export function RecipeDescriptionEditor({
   value,
@@ -47,7 +48,7 @@ export function RecipeDescriptionEditor({
 
   return (
     <Input.Wrapper label="Описание" labelProps={{ id, component: 'div' }} required error={error}>
-      <RichTextEditor editor={editor} className="description-editor">
+      <RichTextEditor editor={editor} className={styles['description-editor']}>
         <RichTextEditor.Toolbar>
           <RichTextEditor.ControlsGroup>
             <RichTextEditor.H1 aria-label="Заголовок 1" />
