@@ -5,5 +5,9 @@ services:
     ports:
       - '3000:3000'
     volumes:
-      - ./data:/data
+      - type: bind
+        source: ${COOK_DATA_DIR:?Set COOK_DATA_DIR to the existing data directory}
+        target: /data
+        bind:
+          create_host_path: false
     restart: unless-stopped

@@ -4,12 +4,13 @@ import {
   ActionIcon,
   Autocomplete,
   Button,
+  Checkbox,
   FileInput,
   Group,
   NativeSelect,
   Popover,
   Stack,
-  Textarea,
+  Text,
   TextInput,
   type OptionsFilter
 } from '@mantine/core'
@@ -26,6 +27,7 @@ import {
   EggFried,
   Fish,
   Folder,
+  GripVertical,
   ImagePlus,
   Milk,
   Pizza,
@@ -37,19 +39,19 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import type { Editor } from '@tiptap/react'
 import {
   CATEGORY_ICONS,
   DEFAULT_CATEGORY_ICON,
   categoryNameKey
 } from '../../shared/utils/categories'
-import {
-  INGREDIENT_UNITS,
-  MAX_RECIPE_INGREDIENTS,
-  ingredientNameKey
-} from '../../shared/utils/ingredients'
+import { MAX_RECIPE_INGREDIENTS, ingredientNameKey } from '../../shared/utils/ingredients'
 import type { RecipeIngredient } from '../../shared/types/ingredients'
-import { categories, ingredientNames } from './recipe-fixtures'
+import { RecipeImage } from './recipe-image'
+import { RecipeDescriptionEditor } from './recipe-description-editor'
+import { recipeRequest, type RecipeDetails } from './recipe-types'
+import { useCookbook } from './cookbook-context'
 
 const icons: Record<string, LucideIcon> = {
   'i-lucide-folder': Folder,
@@ -69,7 +71,6 @@ const icons: Record<string, LucideIcon> = {
   'i-lucide-milk': Milk,
   'i-lucide-coffee': Coffee
 }
-const categoryNames = categories.map(({ name }) => name)
 const commonAmounts = [
   '¼',
   '½',
@@ -79,22 +80,19 @@ const commonAmounts = [
 const customAmountValue = 'custom'
 
 type IngredientRow = RecipeIngredient & { id: number; customAmount: boolean }
-export type DemoRecipe = {
-  title: string
-  description: string
-  category: string
-  categoryIcon?: string
-  categoryEmoji?: string
-  ingredients: IngredientRow[]
-}
-
-export function CategoryIcon({ icon }: { icon?: string }) {
+export function CategoryIcon({ icon }: { icon?: string | null }) {
   const Icon = (icon && icons[icon]) || Folder
   return <Icon size={20} aria-hidden />
 }
 
-function newIngredient(id: number): IngredientRow {
-  return { id, name: '', amount: '', unit: '', customAmount: false }
+function newIngredient(id: number, ingredient?: RecipeIngredient): IngredientRow {
+  return {
+    id,
+    name: ingredient?.name ?? '',
+    unit: ingredient?.unit ?? '',
+    amount: ingredient?.amount ?? '',
+    customAmount: Boolean(ingredient?.amount && !commonAmounts.includes(ingredient.amount))
+  }
 }
 
 const filterIngredients: OptionsFilter = ({ options, search }) => {
@@ -114,24 +112,44 @@ const filterCategories: OptionsFilter = ({ options, search }) => {
 }
 
 export function RecipeForm({
+  recipe,
   onSave,
-  onCancel
+  onCancel,
+  disabled,
+  onSaving
 }: {
-  onSave: (recipe: DemoRecipe) => void
+  recipe?: RecipeDetails
+  onSave: (id: string) => void
   onCancel?: () => void
+  disabled?: boolean
+  onSaving?: (saving: boolean) => void
 }) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const { categories, ingredientNames, units, selectSurpriseIngredient } = useCookbook()
+  const [title, setTitle] = useState(recipe?.title ?? '')
+  const [description, setDescription] = useState(recipe?.description ?? '')
   const [photo, setPhoto] = useState<File | null>(null)
   const [photoUrl, setPhotoUrl] = useState('')
-  const [category, setCategory] = useState('')
+  const [removeImage, setRemoveImage] = useState(false)
+  const [category, setCategory] = useState(recipe?.category?.name ?? '')
   const [categoryIcon, setCategoryIcon] = useState<string>()
   const [iconsOpened, setIconsOpened] = useState(false)
-  const [rows, setRows] = useState([newIngredient(0)])
+  const [rows, setRows] = useState(() =>
+    recipe?.ingredients.length
+      ? recipe.ingredients.map((ingredient, index) => newIngredient(index, ingredient))
+      : [newIngredient(0)]
+  )
   const [portal, setPortal] = useState<HTMLDivElement | null>(null)
-  const nextRowId = useRef(1)
+  const [saving, setSaving] = useState(false)
+  const pending = useRef(false)
+  const [submitError, setSubmitError] = useState('')
+  const nextRowId = useRef(rows.length)
   const focusRowId = useRef<number | null>(null)
   const ingredientInputs = useRef(new Map<number, HTMLInputElement>())
+  const ingredientList = useRef<HTMLFieldSetElement>(null)
+  const drag = useRef<{ id: number; target: number; startY: number } | null>(null)
+  const [dragTarget, setDragTarget] = useState<number>()
+  const visiblePhoto = photoUrl || (!removeImage && recipe?.imagePath)
+  const categoryNames = categories.map(({ name }) => name)
 
   const categoryKey = categoryNameKey(category)
   const existingCategory = categories.find(({ name }) => categoryNameKey(name) === categoryKey)
@@ -141,7 +159,7 @@ export function RecipeForm({
   const comboboxProps = { portalProps, withinPortal: Boolean(portal), zIndex: 5 }
   const [errors, setErrors] = useState<{ title?: string; description?: string }>({})
   const titleInput = useRef<HTMLInputElement>(null)
-  const descriptionInput = useRef<HTMLTextAreaElement>(null)
+  const descriptionEditor = useRef<Editor | null>(null)
 
   useEffect(() => {
     if (!photo) {
@@ -189,27 +207,88 @@ export function RecipeForm({
     setIconsOpened(false)
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function moveRow(id: number, target: number) {
+    if (id === target) return
+    setRows((current) => {
+      const row = current.find((item) => item.id === id)
+      const targetIndex = current.findIndex((item) => item.id === target)
+      if (!row || targetIndex < 0) return current
+      const next = current.filter((item) => item.id !== id)
+      next.splice(targetIndex, 0, row)
+      return next
+    })
+  }
+
+  function startDrag(event: PointerEvent<HTMLButtonElement>, id: number) {
+    if (event.button !== 0 || !event.isPrimary) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    drag.current = { id, target: id, startY: event.clientY }
+  }
+
+  function updateDrag(event: PointerEvent<HTMLButtonElement>) {
+    const active = drag.current
+    if (!active || Math.abs(event.clientY - active.startY) < 6) return
+    const row = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest('[data-ingredient-row]')
+    if (row && ingredientList.current?.contains(row)) {
+      active.target = Number(row.getAttribute('data-ingredient-row'))
+      setDragTarget(active.target)
+    }
+  }
+
+  function endDrag(commit = false) {
+    const active = drag.current
+    drag.current = null
+    setDragTarget(undefined)
+    if (commit && active) moveRow(active.id, active.target)
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending.current || disabled) return
     const validation = {
       title: title.trim() ? undefined : 'Введите название',
       description: description.trim() ? undefined : 'Введите описание'
     }
     setErrors(validation)
     if (validation.title || validation.description) {
-      const field = validation.title ? titleInput.current : descriptionInput.current
-      field?.focus()
+      if (validation.title) titleInput.current?.focus()
+      else descriptionEditor.current?.commands.focus()
       return
     }
 
-    onSave({
-      title: title.trim(),
-      description: description.trim(),
-      category: category.trim(),
-      categoryIcon: selectedIcon || DEFAULT_CATEGORY_ICON,
-      categoryEmoji,
-      ingredients: rows.filter(({ name }) => name.trim())
-    })
+    pending.current = true
+    setSaving(true)
+    onSaving?.(true)
+    setSubmitError('')
+    try {
+      const form = new FormData()
+      form.set('title', title.trim())
+      form.set('description', description.trim())
+      form.set('category', category)
+      form.set(
+        'ingredients',
+        JSON.stringify(rows.map(({ name, amount, unit }) => ({ name, amount, unit })))
+      )
+      if (categoryIcon !== undefined) form.set('categoryIcon', categoryIcon)
+      if (photo) form.set('image', photo)
+      if (removeImage) form.set('removeImage', 'true')
+      const data = await recipeRequest(
+        recipe ? `/api/recipes/${encodeURIComponent(recipe.id)}` : '/api/recipes',
+        {
+          method: recipe ? 'PUT' : 'POST',
+          body: form
+        }
+      )
+      onSave(recipe?.id ?? data.id)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Не удалось сохранить рецепт')
+    } finally {
+      pending.current = false
+      setSaving(false)
+      onSaving?.(false)
+    }
   }
 
   return (
@@ -309,23 +388,62 @@ export function RecipeForm({
               placeholder="Выбрать фотографию"
               accept="image/*"
               value={photo}
-              onChange={setPhoto}
+              onChange={(file) => {
+                setPhoto(file)
+                if (file) setRemoveImage(false)
+              }}
               leftSection={<ImagePlus size={19} aria-hidden />}
               clearButtonProps={{ 'aria-label': 'Убрать фотографию' }}
               clearable
               size="md"
             />
           </div>
-          {photoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- Local file preview uses a blob URL.
-            <img className="photo-preview" src={photoUrl} alt="Предпросмотр фотографии рецепта" />
+          {visiblePhoto && (
+            <RecipeImage
+              className="photo-preview"
+              src={visiblePhoto}
+              alt="Предпросмотр фотографии рецепта"
+            />
+          )}
+          {recipe?.imagePath && !photo && (
+            <Checkbox
+              label="Удалить текущее фото"
+              checked={removeImage}
+              onChange={(event) => setRemoveImage(event.currentTarget.checked)}
+            />
           )}
 
-          <fieldset className="ingredients">
+          <fieldset className="ingredients" ref={ingredientList}>
             <legend>Ингредиенты</legend>
             <Stack gap="xs">
               {rows.map((row, index) => (
-                <div className="ingredient-row" key={row.id}>
+                <div
+                  className="ingredient-row"
+                  key={row.id}
+                  data-ingredient-row={row.id}
+                  data-drag-target={dragTarget === row.id || undefined}
+                >
+                  <ActionIcon
+                    className="ingredient-grip"
+                    variant="subtle"
+                    color="gray"
+                    size={42}
+                    disabled={rows.length === 1}
+                    aria-label={`Переместить ингредиент ${index + 1} (стрелки вверх и вниз)`}
+                    onPointerDown={(event) => startDrag(event, row.id)}
+                    onPointerMove={updateDrag}
+                    onPointerUp={() => endDrag(true)}
+                    onPointerCancel={() => endDrag()}
+                    onLostPointerCapture={() => endDrag()}
+                    onKeyDown={(event) => {
+                      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+                      event.preventDefault()
+                      const target = rows[index + (event.key === 'ArrowUp' ? -1 : 1)]
+                      if (target) moveRow(row.id, target.id)
+                    }}
+                  >
+                    <GripVertical size={19} aria-hidden />
+                  </ActionIcon>
                   <Autocomplete
                     ref={(input) => {
                       if (input) ingredientInputs.current.set(row.id, input)
@@ -335,6 +453,7 @@ export function RecipeForm({
                     aria-label={`Название ингредиента ${index + 1}`}
                     placeholder="Ингредиент"
                     data={ingredientNames}
+                    onOptionSubmit={selectSurpriseIngredient}
                     filter={filterIngredients}
                     comboboxProps={comboboxProps}
                     value={row.name}
@@ -376,7 +495,7 @@ export function RecipeForm({
                     aria-label={`Единица ингредиента ${index + 1}`}
                     value={row.unit}
                     onChange={(event) => updateRow(row.id, { unit: event.currentTarget.value })}
-                    data={[{ value: '', label: 'Единица' }, ...INGREDIENT_UNITS]}
+                    data={[{ value: '', label: 'Единица' }, ...units]}
                     size="md"
                   />
                   <ActionIcon
@@ -403,33 +522,45 @@ export function RecipeForm({
             </Button>
           </fieldset>
 
-          <Textarea
-            ref={descriptionInput}
-            label="Описание"
-            placeholder="Опишите процесс приготовления..."
-            minRows={4}
-            required
-            size="md"
+          <RecipeDescriptionEditor
             value={description}
+            editorRef={descriptionEditor}
+            portal={portal}
             error={errors.description}
-            onChange={(event) => {
-              setDescription(event.currentTarget.value)
+            onChange={(value) => {
+              setDescription(value)
               if (errors.description) setErrors({ ...errors, description: undefined })
             }}
           />
+          {submitError && (
+            <Text c="red" role="alert">
+              {submitError}
+            </Text>
+          )}
         </Stack>
       </div>
       <footer className="form-footer">
         <Group className="form-width" gap="sm">
-          <Button type="submit" leftSection={<Check size={18} aria-hidden />} size="md">
-            Добавить
+          <Button
+            type="submit"
+            loading={saving}
+            disabled={disabled}
+            leftSection={<Check size={18} aria-hidden />}
+            size="md"
+          >
+            {recipe ? 'Сохранить' : 'Добавить'}
           </Button>
           {onCancel ? (
-            <Button variant="default" size="md" onClick={onCancel}>
+            <Button variant="default" size="md" onClick={onCancel} disabled={saving}>
               Отмена
             </Button>
           ) : (
-            <Button component={Link} href="/" variant="default" size="md">
+            <Button
+              component={Link}
+              href={recipe ? `/recipes/${encodeURIComponent(recipe.id)}` : '/'}
+              variant="default"
+              size="md"
+            >
               Отмена
             </Button>
           )}
