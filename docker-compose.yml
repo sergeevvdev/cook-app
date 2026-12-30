@@ -6,7 +6,7 @@ services:
       - '8899:8899'
     volumes:
       - type: bind
-        source: ${COOK_DATA_DIR:?Set COOK_DATA_DIR to the existing data directory}
+        source: ${COOK_DATA_DIR:-./data}
         target: /data
         bind:
           create_host_path: false
