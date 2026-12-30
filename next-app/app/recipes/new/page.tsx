@@ -1,5 +1,5 @@
-import { RecipeDemo } from '../../recipe-demo'
+import { RecipeFormPage } from '../../recipe-form-page'
 
 export default function NewRecipe() {
-  return <RecipeDemo standalone />
+  return <RecipeFormPage />
 }
