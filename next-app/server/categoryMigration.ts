@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3'
-import { categoryNameKey, normalizeCategoryName } from '../../shared/utils/categories'
+import { categoryNameKey, normalizeCategoryName } from '@/domain/recipe/categories'
 
 const legacyLabels = new Map([
   ['breakfast', 'Завтрак'],

@@ -1,5 +1,5 @@
-import { deleteRecipe, getRecipe, saveRecipe } from '../../../../server/recipes'
-import { readForm, RecipeError, recipeResponse } from '../../../../server/response'
+import { deleteRecipe, getRecipe, saveRecipe } from '@/server/recipes'
+import { readForm, RecipeError, recipeResponse } from '@/server/response'
 
 type Context = { params: Promise<{ id: string }> }
 

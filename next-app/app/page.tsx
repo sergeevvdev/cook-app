@@ -1,5 +1,5 @@
-import { listRecipes } from '../server/recipes'
-import { RecipeList } from './recipe-list'
+import { listRecipes } from '@/server/recipes'
+import { RecipeList } from '@/widgets/recipe-list'
 
 type Search = Promise<{ category?: string | string[]; ingredient?: string | string[] }>
 

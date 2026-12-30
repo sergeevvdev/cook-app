@@ -1,4 +1,4 @@
-import { listCategories } from '../../../server/recipes'
+import { listCategories } from '@/server/recipes'
 
 export const dynamic = 'force-dynamic'
 

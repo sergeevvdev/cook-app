@@ -1,5 +1,6 @@
-import { RecipeFormPage } from '../../recipe-form-page'
+import { RecipeEditorPage } from '@/app/_components/recipe-editor-page'
+import { getRecipeEditorCatalogs } from '@/app/_lib/recipe-editor-catalogs'
 
 export default function NewRecipe() {
-  return <RecipeFormPage />
+  return <RecipeEditorPage catalogs={getRecipeEditorCatalogs()} />
 }

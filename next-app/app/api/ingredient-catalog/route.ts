@@ -1,4 +1,4 @@
-import { ingredientCatalog } from '../../../server/recipes'
+import { ingredientCatalog } from '@/server/recipes'
 
 export const dynamic = 'force-dynamic'
 

@@ -3,6 +3,7 @@
 import { Button, Modal, Text } from '@mantine/core'
 import confetti from 'canvas-confetti'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import styles from './love-surprise.module.css'
 
 const size = 320
 
@@ -152,13 +153,13 @@ export function LoveSurprise({
       zIndex={1100}
       closeButtonProps={{ 'aria-label': 'Закрыть пасхалку' }}
     >
-      <div className="love-surprise">
+      <div className={styles['love-surprise']}>
         <Text c="dimmed" size="sm" style={{ visibility: revealed ? 'hidden' : undefined }}>
           Потри сердце, чтобы открыть послание
         </Text>
-        <div className="love-heart" data-revealed={revealed || undefined}>
+        <div className={styles['love-heart']} data-revealed={revealed || undefined}>
           <canvas ref={setHeart} width={size} height={size} aria-hidden />
-          <p className="love-message" role="status" aria-hidden={!revealed}>
+          <p className={styles['love-message']} role="status" aria-hidden={!revealed}>
             Меня разрывает от твоей любви ❤️
           </p>
           {!revealed && (
@@ -167,7 +168,7 @@ export function LoveSurprise({
               width={size}
               height={size}
               aria-hidden
-              className="love-cover"
+              className={styles['love-cover']}
               onPointerDown={(event) => {
                 if (event.button !== 0 || !event.isPrimary) return
                 pointer.current = event.pointerId

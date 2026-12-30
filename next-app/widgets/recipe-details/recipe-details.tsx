@@ -3,32 +3,32 @@
 import { ActionIcon, Button, Group, Modal, Text, Title } from '@mantine/core'
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
-import { RecipeImage } from './recipe-image'
-import { CategoryBadge } from './recipe-list'
-import { recipeRequest, type RecipeDetails } from './recipe-types'
+import type { RecipeDetails as RecipeDetailsData } from '@/domain/recipe/types'
+import { CategoryBadge, RecipeImage } from '@/domain/recipe/ui'
+import layout from '@/shared/ui/layout.module.css'
+import { deleteRecipe } from './delete-recipe'
+import styles from './recipe-details.module.css'
 
-export function RecipeArticle({
+export function RecipeDetails({
   recipe,
+  onDeleted,
   children
 }: {
-  recipe: RecipeDetails
+  recipe: RecipeDetailsData
+  onDeleted: () => void
   children: ReactNode
 }) {
-  const router = useRouter()
   const [confirm, setConfirm] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [failure, setFailure] = useState('')
-  const url = `/api/recipes/${encodeURIComponent(recipe.id)}`
 
   async function remove() {
     setDeleting(true)
     setFailure('')
     try {
-      await recipeRequest(url, { method: 'DELETE' })
-      router.push('/')
-      router.refresh()
+      await deleteRecipe(recipe.id)
+      onDeleted()
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'Не удалось удалить рецепт')
       setDeleting(false)
@@ -36,9 +36,9 @@ export function RecipeArticle({
   }
 
   return (
-    <main className="recipe-article">
-      <header className="recipe-article-header">
-        <div className="form-width">
+    <main className={styles['recipe-article']}>
+      <header className={styles['recipe-article-header']}>
+        <div className={layout.width}>
           <Group wrap="nowrap" gap="xs">
             <ActionIcon
               component={Link}
@@ -50,14 +50,14 @@ export function RecipeArticle({
             >
               <ArrowLeft size={20} aria-hidden />
             </ActionIcon>
-            <Title className="recipe-article-title" order={1} size="h3" lineClamp={1}>
+            <Title className={styles['recipe-article-title']} order={1} size="h3" lineClamp={1}>
               {recipe.title}
             </Title>
             <Button
               component={Link}
               href={`/recipes/${encodeURIComponent(recipe.id)}/edit`}
               variant="default"
-              className="article-action"
+              className={styles['article-action']}
               leftSection={<Pencil size={18} aria-hidden />}
               aria-label="Редактировать"
             >
@@ -66,7 +66,7 @@ export function RecipeArticle({
             <Button
               variant="light"
               color="red"
-              className="article-action"
+              className={styles['article-action']}
               leftSection={<Trash2 size={18} aria-hidden />}
               aria-label="Удалить"
               onClick={() => setConfirm(true)}
@@ -76,9 +76,13 @@ export function RecipeArticle({
           </Group>
         </div>
       </header>
-      <div className="form-width recipe-article-content">
+      <div className={layout.width + ' ' + styles['recipe-article-content']}>
         {recipe.imagePath && (
-          <RecipeImage src={recipe.imagePath} alt={recipe.title} className="recipe-article-photo" />
+          <RecipeImage
+            src={recipe.imagePath}
+            alt={recipe.title}
+            className={styles['recipe-article-photo']}
+          />
         )}
         {recipe.category && <CategoryBadge category={recipe.category} />}
         {!!recipe.ingredients.length && (
@@ -86,7 +90,7 @@ export function RecipeArticle({
             <Title order={2} size="h4">
               Ингредиенты
             </Title>
-            <ul className="recipe-article-ingredients">
+            <ul className={styles['recipe-article-ingredients']}>
               {recipe.ingredients.map(({ name, amount, unit }, index) => (
                 <li key={index}>
                   {name}
@@ -96,7 +100,7 @@ export function RecipeArticle({
             </ul>
           </section>
         )}
-        <div className="recipe-markdown">{children}</div>
+        <div className={styles['recipe-markdown']}>{children}</div>
       </div>
       <Modal
         opened={confirm}

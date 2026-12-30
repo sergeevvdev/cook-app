@@ -30,3 +30,7 @@ npm --prefix next-app run dev -- --hostname 0.0.0.0 --port 3001
 По умолчанию локальная база создаётся в `next-app/data/app.db`, а фотографии сохраняются в `next-app/data/uploads/`. Для проверки копии можно задать абсолютные пути через `DB_PATH` и `UPLOADS_PATH`. Форма также открывается напрямую по адресу `/recipes/new`.
 
 Для запуска в production-режиме сначала выполните `npm --prefix next-app run build`, затем `npm --prefix next-app run start`.
+
+## Структура проекта
+
+Модули, правила импортов и взаимодействие виджетов описаны в [ARCHITECTURE.md](ARCHITECTURE.md).

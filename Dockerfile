@@ -6,7 +6,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
 COPY next-app/package.json next-app/package-lock.json ./next-app/
 RUN npm ci --prefix next-app
 
-COPY shared ./shared
 COPY next-app ./next-app
 WORKDIR /app/next-app
 ENV NEXT_TELEMETRY_DISABLED=1 NEXT_STANDALONE=1

@@ -1,6 +1,6 @@
 import { open, realpath } from 'node:fs/promises'
 import path from 'node:path'
-import { imageMime, uploadsPath } from '../../../server/uploads'
+import { imageMime, uploadsPath } from '@/server/uploads'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const parts = (await params).path
