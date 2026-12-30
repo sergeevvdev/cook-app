@@ -5,3 +5,5 @@
 **/*.log
 **/*.tsbuildinfo
 **/data
+**/.nuxt
+**/.output
