@@ -1,7 +1,33 @@
 <script setup lang="ts">
 import type { EditorToolbarItem } from '@nuxt/ui'
+import type { EditorOptions } from '@tiptap/vue-3'
 
 const model = defineModel<string>({ default: '' })
+
+const editorProps: EditorOptions['editorProps'] = {
+  attributes: { autocapitalize: 'sentences', 'aria-label': 'Описание' },
+  handleTextInput(view, from, to, text) {
+    const { state } = view
+    const position = state.doc.resolve(from)
+    const { parent, parentOffset } = position
+    if (!parent.isTextblock || parent.type.spec.code) return false
+    if ((state.storedMarks ?? position.marks()).some((mark) => mark.type.spec.code)) return false
+
+    const before = parent.textBetween(0, parentOffset, '', (node) =>
+      node.type.name === 'hardBreak' ? '\n' : '\uFFFC'
+    )
+    if (!/(?:^|\n)[\t \u00A0]*$/.test(before)) return false
+
+    const capitalized = text.replace(
+      /^([\t \u00A0]*)(\p{Ll})/u,
+      (_, spaces: string, letter: string) => spaces + letter.toUpperCase()
+    )
+    if (capitalized === text) return false
+
+    view.dispatch(state.tr.insertText(capitalized, from, to).scrollIntoView())
+    return true
+  }
+}
 
 const items: EditorToolbarItem[][] = [
   // Группа 1: заголовки (выпадающий список)
@@ -55,7 +81,7 @@ const items: EditorToolbarItem[][] = [
   <UEditor
     v-model="model"
     content-type="markdown"
-    :editor-props="{ attributes: { autocapitalize: 'sentences', 'aria-label': 'Описание' } }"
+    :editor-props="editorProps"
     placeholder="Опишите процесс приготовления..."
     class="flex min-h-60 w-full flex-col gap-3"
   >
