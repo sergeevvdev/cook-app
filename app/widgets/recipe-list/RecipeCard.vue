@@ -40,7 +40,7 @@ defineProps<{ recipe: RecipeSummary }>()
       </div>
     </NuxtLink>
 
-    <div class="absolute right-2 bottom-2 z-2"><slot name="favorite" /></div>
+    <div class="absolute right-2 bottom-2 z-2 flex"><slot name="favorite" /></div>
   </div>
 </template>
 
