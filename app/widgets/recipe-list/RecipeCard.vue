@@ -23,31 +23,24 @@ defineProps<{ recipe: RecipeSummary }>()
         </div>
         <div class="p-4">
           <h3 class="mb-2 line-clamp-2 min-h-14 text-lg font-semibold">{{ recipe.title }}</h3>
-          <div class="flex min-h-5 flex-wrap items-start gap-1">
+          <div class="flex min-h-5 flex-wrap items-start gap-1 pr-10">
             <UBadge
               v-if="recipe.category"
               :icon="recipe.category.icon ?? undefined"
               variant="soft"
               size="sm"
+              class="max-w-full"
             >
-              {{ [recipe.category.emoji, recipe.category.name].filter(Boolean).join(' ') }}
+              <span class="truncate">{{
+                [recipe.category.emoji, recipe.category.name].filter(Boolean).join(' ')
+              }}</span>
             </UBadge>
           </div>
         </div>
       </div>
     </NuxtLink>
 
-    <div class="absolute top-2 left-2 z-2"><slot name="favorite" /></div>
-
-    <UButton
-      :to="`/recipes/${encodeURIComponent(recipe.id)}/edit`"
-      :aria-label="`Редактировать «${recipe.title}»`"
-      icon="i-lucide-pencil"
-      size="sm"
-      color="neutral"
-      variant="solid"
-      class="absolute top-2 right-2 z-2"
-    />
+    <div class="absolute right-2 bottom-2 z-2"><slot name="favorite" /></div>
   </div>
 </template>
 
