@@ -7,10 +7,11 @@ import {
   RECIPE_PHOTO_SIZE_ERROR
 } from '#shared/domain/recipe/photo'
 import CategoryPicker from './CategoryPicker.vue'
-import DescriptionEditor from './DescriptionEditor.vue'
 import IngredientRows from './IngredientRows.vue'
 import { saveRecipe } from './saveRecipe'
 import type { RecipeEditorCatalogs } from './types'
+
+const DescriptionEditor = defineAsyncComponent(() => import('./DescriptionEditor.vue'))
 
 const props = defineProps<{
   catalogs: RecipeEditorCatalogs
