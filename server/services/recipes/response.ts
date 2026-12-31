@@ -27,3 +27,10 @@ export async function recipeResponse<T>(action: () => T | Promise<T>) {
     throw error
   }
 }
+
+export function readTextField(form: FormData, key: string) {
+  const value = form.get(key)
+  if (value === null) return undefined
+  if (typeof value !== 'string') throw new RecipeError(400, 'Некорректный формат данных')
+  return value.trim()
+}

@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import type { RecipeIngredient } from '#shared/domain/ingredient/types'
-import { ingredientNameKey, MAX_RECIPE_INGREDIENTS } from '#shared/domain/ingredient/rules'
+import {
+  ingredientNameKey,
+  MAX_INGREDIENT_AMOUNT_LENGTH,
+  MAX_RECIPE_INGREDIENTS
+} from '#shared/domain/ingredient/rules'
 import IngredientNativeSelect from './IngredientNativeSelect.vue'
 
 const props = defineProps<{ names: string[]; units: string[] }>()
 const emit = defineEmits<{ ingredientSelected: [name: string] }>()
 const model = defineModel<RecipeIngredient[]>({ required: true })
-const commonAmounts = [
-  '¼',
-  '½',
-  '¾',
-  ...Array.from({ length: 10 }, (_, index) => String(index + 1))
-]
-const customValue = 'custom'
 const blank = () => ({ name: '', amount: '', unit: '' })
 const editor = useTemplateRef('editor')
 let nextId = 0
@@ -21,7 +18,6 @@ function makeRow(value = blank()) {
   return {
     ...value,
     id: nextId++,
-    customAmount: !!value.amount && !commonAmounts.includes(value.amount),
     open: false
   }
 }
@@ -95,9 +91,13 @@ function endDrag() {
   )
 }
 
-function setAmount(row: ReturnType<typeof makeRow>, value: string) {
-  row.customAmount = value === customValue
-  row.amount = row.customAmount ? '' : value
+function setAmount(row: ReturnType<typeof makeRow>, event: Event) {
+  const input = event.target as HTMLInputElement
+  if (/^[0-9]*$/.test(input.value) && input.value.length <= MAX_INGREDIENT_AMOUNT_LENGTH) {
+    row.amount = input.value
+  } else {
+    input.value = row.amount
+  }
 }
 </script>
 
@@ -140,24 +140,15 @@ function setAmount(row: ReturnType<typeof makeRow>, value: string) {
         class="col-span-2 min-w-0 sm:col-span-1"
         @update:open="row.open = $event"
       />
-      <div class="col-start-2 row-start-2 min-w-0 space-y-1 sm:col-start-3 sm:row-start-1">
-        <IngredientNativeSelect
-          :aria-label="`Количество ингредиента ${index + 1}`"
-          :model-value="row.customAmount ? customValue : row.amount"
-          @update:model-value="setAmount(row, $event)"
-        >
-          <option value="">Количество</option>
-          <option v-for="amount in commonAmounts" :key="amount">{{ amount }}</option>
-          <option :value="customValue">Другое…</option>
-        </IngredientNativeSelect>
+      <div class="col-start-2 row-start-2 min-w-0 sm:col-start-3 sm:row-start-1">
         <UInput
-          v-if="row.customAmount"
-          v-model="row.amount"
-          :aria-label="`Своё количество ингредиента ${index + 1}`"
-          placeholder="Например, 1,5"
-          inputmode="decimal"
-          maxlength="40"
+          :model-value="row.amount"
+          :aria-label="`Количество ингредиента ${index + 1}`"
+          placeholder="Количество"
+          inputmode="numeric"
+          :maxlength="MAX_INGREDIENT_AMOUNT_LENGTH"
           class="w-full"
+          @input="setAmount(row, $event)"
         />
       </div>
       <div class="col-start-3 row-start-2 min-w-0 sm:col-start-4 sm:row-start-1">

@@ -48,6 +48,7 @@ const renderedDescription = computed(() =>
           aria-label="На главную"
         />
         <h1 class="line-clamp-1 flex-1 text-lg font-semibold">{{ recipe.title }}</h1>
+        <slot name="favorite" />
         <UButton
           :to="`/recipes/${encodeURIComponent(recipe.id)}/edit`"
           aria-label="Редактировать"

@@ -27,6 +27,7 @@ function openDatabase() {
       title TEXT NOT NULL,
       description TEXT NOT NULL,
       image_path TEXT,
+      favorite INTEGER NOT NULL DEFAULT 0,
       category_id INTEGER REFERENCES categories(id),
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
@@ -61,6 +62,10 @@ function openDatabase() {
       }
 
       migrateRecipeCategories(sqlite)
+      const recipeColumns = sqlite.pragma('table_info(recipes)') as { name: string }[]
+      if (!recipeColumns.some(({ name }) => name === 'favorite')) {
+        sqlite.exec('ALTER TABLE recipes ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0')
+      }
     })
     .immediate()
 

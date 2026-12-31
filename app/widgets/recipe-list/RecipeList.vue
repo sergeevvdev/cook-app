@@ -8,6 +8,7 @@ defineProps<{
   error: boolean
   ingredient?: string
   selectedCategory?: string
+  favoritesOnly?: boolean
 }>()
 </script>
 
@@ -25,13 +26,16 @@ defineProps<{
       <UIcon name="i-lucide-chef-hat" class="mx-auto mb-4 h-16 w-16 opacity-50" />
       <p class="text-lg">
         <template v-if="ingredient">Нет рецептов с ингредиентом «{{ ingredient }}»</template>
+        <template v-else-if="favoritesOnly">Пока нет избранных рецептов</template>
         <template v-else-if="selectedCategory">Пока нет рецептов в этой категории</template>
         <template v-else>Пока нет рецептов</template>
       </p>
     </div>
 
     <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <RecipeCard v-for="r in recipes" :key="r.id" :recipe="r" />
+      <RecipeCard v-for="r in recipes" :key="r.id" :recipe="r">
+        <template #favorite><slot name="favorite" :recipe="r" /></template>
+      </RecipeCard>
     </div>
   </main>
 </template>

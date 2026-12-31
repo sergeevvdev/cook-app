@@ -55,6 +55,7 @@ const items: EditorToolbarItem[][] = [
   <UEditor
     v-model="model"
     content-type="markdown"
+    :editor-props="{ attributes: { autocapitalize: 'sentences', 'aria-label': 'Описание' } }"
     placeholder="Опишите процесс приготовления..."
     class="flex min-h-60 w-full flex-col gap-3"
   >
