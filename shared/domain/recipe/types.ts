@@ -11,6 +11,7 @@ export interface RecipeSummary {
   id: string
   title: string
   imagePath: string | null
+  favorite: boolean
   category: RecipeCategory | null
 }
 

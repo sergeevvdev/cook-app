@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm'
 import type { RecipeIngredient } from '#shared/domain/ingredient/types'
 import {
+  MAX_INGREDIENT_AMOUNT_LENGTH,
   MAX_RECIPE_INGREDIENTS,
   ingredientNameKey,
   normalizeIngredientName
@@ -9,7 +10,10 @@ import { getDb, type RecipeTransaction } from './db'
 import { RecipeError } from './response'
 import { ingredients, ingredientUnits, recipeIngredients } from './schema'
 
-export function readRecipeIngredients(raw: string): RecipeIngredient[] {
+export function readRecipeIngredients(
+  raw: string,
+  previous: RecipeIngredient[] = []
+): RecipeIngredient[] {
   const invalid = () => new RecipeError(400, 'Некорректный список ингредиентов')
   let value: unknown
   try {
@@ -27,6 +31,9 @@ export function readRecipeIngredients(raw: string): RecipeIngredient[] {
       .all()
       .map(({ name }) => name)
   )
+  const legacyAmounts = previous
+    .map(({ amount }) => amount.trim())
+    .filter((amount) => !/^[0-9]*$/.test(amount))
   const result: RecipeIngredient[] = []
   for (const row of value) {
     if (
@@ -42,8 +49,19 @@ export function readRecipeIngredients(raw: string): RecipeIngredient[] {
     const unit = row.unit.trim()
 
     if (!name && !amount && !unit) continue
-    if (!name || name.length > 120 || amount.length > 40 || (unit && !units.has(unit)))
+    if (
+      !name ||
+      name.length > 120 ||
+      amount.length > MAX_INGREDIENT_AMOUNT_LENGTH ||
+      (unit && !units.has(unit))
+    )
       throw invalid()
+    if (!/^[0-9]*$/.test(amount)) {
+      const match = legacyAmounts.indexOf(amount)
+      if (match < 0)
+        throw new RecipeError(400, 'Количество ингредиента должно содержать только цифры')
+      legacyAmounts.splice(match, 1)
+    }
     result.push({ name, amount, unit })
   }
   return result

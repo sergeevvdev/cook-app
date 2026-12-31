@@ -6,11 +6,13 @@ defineProps<{ recipe: RecipeSummary }>()
 
 <template>
   <div class="recipe-card group relative">
-    <NuxtLink :to="`/recipes/${encodeURIComponent(recipe.id)}`" class="block">
+    <NuxtLink :to="`/recipes/${encodeURIComponent(recipe.id)}`" class="block h-full">
       <div
-        class="border-default bg-elevated overflow-hidden rounded-xl border transition hover:shadow-lg"
+        class="border-default bg-elevated flex h-full flex-col overflow-hidden rounded-xl border transition hover:shadow-lg"
       >
-        <div class="bg-muted flex aspect-video items-center justify-center overflow-hidden">
+        <div
+          class="bg-muted flex aspect-video shrink-0 items-center justify-center overflow-hidden"
+        >
           <img
             v-if="recipe.imagePath"
             :src="recipe.imagePath"
@@ -20,8 +22,8 @@ defineProps<{ recipe: RecipeSummary }>()
           <UIcon v-else name="i-lucide-image" class="text-muted h-12 w-12" />
         </div>
         <div class="p-4">
-          <h3 class="mb-2 line-clamp-2 text-lg font-semibold">{{ recipe.title }}</h3>
-          <div class="flex flex-wrap gap-1">
+          <h3 class="mb-2 line-clamp-2 min-h-14 text-lg font-semibold">{{ recipe.title }}</h3>
+          <div class="flex min-h-5 flex-wrap items-start gap-1">
             <UBadge
               v-if="recipe.category"
               :icon="recipe.category.icon ?? undefined"
@@ -34,6 +36,8 @@ defineProps<{ recipe: RecipeSummary }>()
         </div>
       </div>
     </NuxtLink>
+
+    <div class="absolute top-2 left-2 z-2"><slot name="favorite" /></div>
 
     <UButton
       :to="`/recipes/${encodeURIComponent(recipe.id)}/edit`"

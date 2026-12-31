@@ -65,12 +65,20 @@ const items = computed<NavigationMenuItem[]>(() => {
 
   return [
     {
+      label: 'Избранное',
+      icon: 'i-lucide-heart',
+      to: { path: '/', query: { favorites: '1' } },
+      onSelect: closeMobileMenu,
+      badge: recipes.value?.filter(({ favorite }) => favorite).length ?? 0,
+      active: route.path === '/' && route.query.favorites === '1'
+    },
+    {
       label: 'Все рецепты',
       icon: 'i-lucide-book-open',
       to: '/',
       onSelect: closeMobileMenu,
       badge: recipes.value?.length ?? 0,
-      active: route.path === '/' && !route.query.category
+      active: route.path === '/' && !route.query.category && route.query.favorites !== '1'
     },
     ...categories.map((category) => ({
       label: category.name,

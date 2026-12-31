@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { RecipeIngredient } from '#shared/domain/ingredient/types'
 import type { RecipeDetails } from '#shared/domain/recipe/types'
+import {
+  MAX_RECIPE_PHOTO_SIZE,
+  RECIPE_PHOTO_ACCEPT,
+  RECIPE_PHOTO_SIZE_ERROR
+} from '#shared/domain/recipe/photo'
 import CategoryPicker from './CategoryPicker.vue'
 import DescriptionEditor from './DescriptionEditor.vue'
 import IngredientRows from './IngredientRows.vue'
@@ -40,7 +45,14 @@ watch(imageFile, (file, _previous, onCleanup) => {
 })
 function onFileChange(event: Event) {
   const input = event.target as HTMLInputElement
-  imageFile.value = input.files?.[0] ?? null
+  const file = input.files?.[0] ?? null
+  if (file && file.size > MAX_RECIPE_PHOTO_SIZE) {
+    toast.add({ title: RECIPE_PHOTO_SIZE_ERROR, color: 'error' })
+    input.value = ''
+    imageFile.value = null
+    return
+  }
+  imageFile.value = file
   if (imageFile.value) removeImage.value = false
 }
 
@@ -48,6 +60,10 @@ async function submit() {
   if (submitting.value) return
   if (!title.value.trim()) return toast.add({ title: 'Введите название', color: 'error' })
   if (!description.value.trim()) return toast.add({ title: 'Введите описание', color: 'error' })
+
+  if (ingredients.value.some(({ name, amount, unit }) => !name.trim() && (amount || unit))) {
+    return toast.add({ title: 'Введите название ингредиента', color: 'error' })
+  }
 
   submitting.value = true
   emit('saving', true)
@@ -113,7 +129,7 @@ async function submit() {
         <UFormField label="Фото">
           <input
             type="file"
-            accept="image/*"
+            :accept="RECIPE_PHOTO_ACCEPT"
             @change="onFileChange"
             class="text-muted file:bg-primary hover:file:bg-primary/90 block w-full cursor-pointer text-sm file:mr-4 file:rounded-md file:border-0 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
           />

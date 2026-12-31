@@ -13,6 +13,7 @@ export const recipes = sqliteTable('recipes', {
   title: text('title').notNull(),
   description: text('description').notNull(),
   imagePath: text('image_path'),
+  favorite: integer('favorite', { mode: 'boolean' }).notNull().default(false),
   categoryId: integer('category_id').references(() => categories.id),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()

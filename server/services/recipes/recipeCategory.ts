@@ -5,7 +5,7 @@ import {
   normalizeCategoryName
 } from '#shared/domain/recipe/categories'
 import { getDb, type RecipeTransaction } from './db'
-import { RecipeError } from './response'
+import { readTextField, RecipeError } from './response'
 import { categories, recipes } from './schema'
 
 export const categoryFields = {
@@ -25,14 +25,13 @@ export function selectRecipesWithCategory() {
 const emojiPattern = new RegExp('^\\p{RGI_Emoji}$', 'v')
 
 export function readRecipeCategory(form: FormData) {
-  const field = form.get('category')
-  if (typeof field !== 'string') return undefined
+  const field = readTextField(form, 'category')
+  if (field === undefined) return undefined
 
   const name = normalizeCategoryName(field)
-  const emojiField = form.get('categoryEmoji')
-  const emoji = typeof emojiField === 'string' ? emojiField.trim() || null : null
-  const iconField = form.get('categoryIcon')
-  const icon = typeof iconField === 'string' ? iconField.trim() || null : undefined
+  const emoji = readTextField(form, 'categoryEmoji') || null
+  const iconField = readTextField(form, 'categoryIcon')
+  const icon = iconField === undefined ? undefined : iconField || null
   if (!name) return null
   if (icon && !CATEGORY_ICONS.some((option) => option.icon === icon)) {
     throw new RecipeError(400, 'Выберите иконку из списка')

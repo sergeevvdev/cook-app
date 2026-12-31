@@ -1,3 +1,4 @@
+export const MAX_INGREDIENT_AMOUNT_LENGTH = 40
 export const MAX_RECIPE_INGREDIENTS = 15
 export const INGREDIENT_UNITS = [
   'шт.',

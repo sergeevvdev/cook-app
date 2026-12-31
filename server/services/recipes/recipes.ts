@@ -13,7 +13,7 @@ import {
   readRecipeIngredients,
   replaceRecipeIngredients
 } from './recipeIngredients'
-import { RecipeError } from './response'
+import { readTextField, RecipeError } from './response'
 import { categories, ingredients, ingredientUnits, recipeIngredients, recipes } from './schema'
 import { removePhoto, savePhoto } from './uploads'
 
@@ -65,11 +65,6 @@ export function ingredientCatalog() {
   }
 }
 
-function textField(form: FormData, key: string) {
-  const value = form.get(key)
-  return typeof value === 'string' ? value.trim() : undefined
-}
-
 async function removeUnusedPhoto(imagePath: string | null) {
   if (!imagePath) return
   const reference = getDb()
@@ -84,13 +79,18 @@ export async function saveRecipe(form: FormData, recipeId?: string) {
   const db = getDb()
   const id = recipeId ?? randomUUID()
   const category = readRecipeCategory(form)
-  const rawRows = textField(form, 'ingredients')
-  const rows = rawRows === undefined ? undefined : readRecipeIngredients(rawRows)
-  const titleField = textField(form, 'title')
-  const descriptionField = textField(form, 'description')
-  const removeImage = textField(form, 'removeImage') === 'true'
+  const rawRows = readTextField(form, 'ingredients')
+  const titleField = readTextField(form, 'title')
+  const descriptionField = readTextField(form, 'description')
+  const removeImageField = readTextField(form, 'removeImage')
+  if (removeImageField !== undefined && !['true', 'false'].includes(removeImageField)) {
+    throw new RecipeError(400, 'Некорректное значение удаления фотографии')
+  }
+  const removeImage = removeImageField === 'true'
   const file = form.get('image')
-  const newPath = file instanceof File && file.name ? await savePhoto(file) : null
+  if (file !== null && !(file instanceof File))
+    throw new RecipeError(400, 'Ожидается файл фотографии')
+  const newPath = file && (file.name || file.size) ? await savePhoto(file) : null
 
   let replacedPath: string | null
   try {
@@ -106,6 +106,10 @@ export async function saveRecipe(form: FormData, recipeId?: string) {
         if (!title) throw new RecipeError(400, 'Название обязательно')
         if (!description) throw new RecipeError(400, 'Описание обязательно')
 
+        const rows =
+          rawRows === undefined
+            ? undefined
+            : readRecipeIngredients(rawRows, current ? getRecipeIngredients(id) : [])
         const imagePath = newPath ?? (removeImage ? null : (current?.imagePath ?? null))
         const categoryId =
           category === undefined
@@ -130,6 +134,17 @@ export async function saveRecipe(form: FormData, recipeId?: string) {
 
   await removeUnusedPhoto(replacedPath)
   return { id }
+}
+
+export function setRecipeFavorite(id: string, favorite: boolean) {
+  const result = getDb()
+    .update(recipes)
+    .set({ favorite })
+    .where(eq(recipes.id, id))
+    .returning({ favorite: recipes.favorite })
+    .get()
+  if (!result) throw new RecipeError(404, 'Не найдено')
+  return result
 }
 
 export async function deleteRecipe(id: string) {
