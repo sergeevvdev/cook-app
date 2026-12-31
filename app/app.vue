@@ -67,6 +67,7 @@ const items = computed<NavigationMenuItem[]>(() => {
     {
       label: 'Избранное',
       icon: 'i-lucide-heart',
+      ui: { item: 'mb-[30px]' },
       to: { path: '/', query: { favorites: '1' } },
       onSelect: closeMobileMenu,
       badge: recipes.value?.filter(({ favorite }) => favorite).length ?? 0,
