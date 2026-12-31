@@ -4,7 +4,10 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
-RUN npm ci --ignore-scripts && npm rebuild better-sqlite3 esbuild
+# Use npm 11 dependency resolution for the lockfile.
+RUN npm install --global npm@11.19.1 --no-audit --no-fund \
+    && npm ci --ignore-scripts \
+    && npm rebuild better-sqlite3 esbuild
 
 COPY . .
 ENV NUXT_TELEMETRY_DISABLED=1
