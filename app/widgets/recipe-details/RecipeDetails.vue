@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { marked } from 'marked'
-import sanitizeHtml from 'sanitize-html'
+import { sanitizeRecipeHtml } from '#shared/domain/recipe/description'
 import type { RecipeDetails } from '#shared/domain/recipe/types'
 
 const props = defineProps<{ recipe: RecipeDetails }>()
@@ -25,14 +25,7 @@ async function deleteRecipe() {
 }
 
 const renderedDescription = computed(() =>
-  sanitizeHtml(marked.parse(props.recipe.description, { async: false }), {
-    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'u', 'del'],
-    allowedAttributes: {
-      ...sanitizeHtml.defaults.allowedAttributes,
-      img: ['src', 'alt', 'title'],
-      code: ['class']
-    }
-  })
+  sanitizeRecipeHtml(marked.parse(props.recipe.description, { async: false, breaks: true }))
 )
 </script>
 
